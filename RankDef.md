@@ -1,4 +1,4 @@
-The rank def have the following fields:
+The RankDef have the following fields:
 
 * **string rankIconPath** \
 _Path to icon of the rank as shown in the tree_
