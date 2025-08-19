@@ -20,3 +20,7 @@ _Default tertiary color of the decoration_
 
 * **List\<DecorationColourPresetDef> availablePresets** \
 _Available color presets_
+
+* **RankDef mustHaveRank** \
+_Required rank to be able to select deco_
+
