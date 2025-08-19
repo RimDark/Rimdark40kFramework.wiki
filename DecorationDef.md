@@ -1,0 +1,22 @@
+The DecorationDefhave the following fields:
+
+* **string iconPath** \
+_Path to icon of the decoration_
+
+* **string drawnTextureIconPath** \
+_Path to base drawn texture of the decoration_
+
+* **float sortOrder** \
+_Its order when sorted along other decorations_
+
+* **Color? defaultColour** \
+_Default primary color of the decoration_
+
+* **Color? defaultColourTwo** \
+_Default secondary color of the decoration_
+
+* **Color? defaultColourThree** \
+_Default tertiary color of the decoration_
+
+* **List\<DecorationColourPresetDef> availablePresets** \
+_Available color presets_
