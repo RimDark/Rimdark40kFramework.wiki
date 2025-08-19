@@ -45,7 +45,7 @@ _Ability given when rank is chosen - this is for abilities using VEFs abilityDef
 * **List\<string> customEffectDescriptions** \
 _Text added to the effect text on the rank info page, this is mostly for when you do custom code that does stuff_
 
-*** Vector2 colonyLimitOfRank** \
+* **Vector2 colonyLimitOfRank** \
 _This limits the amount of pawns in the colony that can have this rank, it uses a vector where x defines the starting amount allowed and y how many pawns is needed before another "slot" is available_
 
 * **Vector2 displayPosition** \
