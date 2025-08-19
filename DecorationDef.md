@@ -1,4 +1,5 @@
-The DecorationDefhave the following fields:
+The DecorationDef have the following fields:
+Note that the DecorationDef itself is not used anywhere as is, but is extended by other defs which in turn are used places
 
 * **string iconPath** \
 _Path to icon of the decoration_
