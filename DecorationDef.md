@@ -24,3 +24,12 @@ _Available color presets_
 * **RankDef mustHaveRank** \
 _Required rank to be able to select deco_
 
+* **GeneDef mustHaveGene** \
+_Required gene to be able to select deco_
+
+* **TraitData mustHaveTrait** \
+_Required trait to be able to select deco_
+
+* **HediffDef mustHaveHediff** \
+_Required hediff to be able to select deco_
+
