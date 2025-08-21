@@ -22,15 +22,15 @@ _Default tertiary color of the decoration_
 * **List\<DecorationColourPresetDef> availablePresets** \
 _Available color presets_
 
-* **RankDef mustHaveRank** \
-_Required rank to be able to select deco_
+* **List\<RankDef> mustHaveRank** \
+_Required rank among any to be able to select deco_
 
-* **GeneDef mustHaveGene** \
-_Required gene to be able to select deco_
+* **List\<GeneDef> mustHaveGene** \
+_Required gene among any to be able to select deco_
 
-* **TraitData mustHaveTrait** \
-_Required trait to be able to select deco_
+* **List\<TraitData> mustHaveTrait** \
+_Required trait among any to be able to select deco_
 
-* **HediffDef mustHaveHediff** \
-_Required hediff to be able to select deco_
+* **List\<HediffDef> mustHaveHediff** \
+_Required hediff among any to be able to select deco_
 
