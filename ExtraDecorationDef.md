@@ -6,7 +6,7 @@ _Shader type to use for the extra decoration_
 * **boolisHelmetDecoration** \
 _whether its a helmet deco_
 
-* **List/<Rot4> defaultShowRotation** \
+* **List\<Rot4> defaultShowRotation** \
 _The rotations for which the texture should be visible_
 
 * **Draw drawData** \
@@ -24,7 +24,7 @@ _Whether it has the armor color as a pallete option_
 * **bool useArmorColourAsDefault** \
 _Wether it uses armor color as default colors_
 
-* **List/<string>appliesTo** \
+* **List\<string>appliesTo** \
 What armors it applies two, use defname_
 
 * **bool appliesToAll** \
@@ -41,3 +41,9 @@ _Amount of colors shown when coloring deco_
 
 * **bool drawInHeadSpace** \
 _Should it be drawn in the headspace, usefull if the deco is applied from a body apparel, but it reaches into head space_
+
+* **Vector2 drawSize** \
+_Draw size of the deco_
+
+* **List<BodyTypeDef> appliesToBodyTypes** \
+List of bodytypes the deco applies to_
