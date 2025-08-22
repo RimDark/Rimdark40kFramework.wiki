@@ -6,8 +6,11 @@ _Path to icon of the rank as shown in the tree_
 * **RankCategoryDef rankCategory** \
 _The rank catergory it belongs to_
 
+* **List\<RankData> rankRequirementsOneAmong** \
+_Other required ranks, before this rank can be chosen_
+
 * **List\<RankData> rankRequirements** \
-_Other requires ranks, before this rank can be chosen_
+_Other required ranks, only one of these are needed before this rank can be chosen_
 
 * **List\<RankDef> incompatibleRanks** \
 _Other ranks which if chosen, prevents this rank from being chosen_
