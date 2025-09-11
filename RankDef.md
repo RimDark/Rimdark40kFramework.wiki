@@ -3,15 +3,6 @@ The RankDef have the following fields:
 * **string rankIconPath** \
 _Path to icon of the rank as shown in the tree_
 
-* **RankCategoryDef rankCategory** \
-_The rank catergory it belongs to_
-
-* **List\<RankData> rankRequirementsOneAmong** \
-_Other required ranks, before this rank can be chosen_
-
-* **List\<RankData> rankRequirements** \
-_Other required ranks, only one of these are needed before this rank can be chosen_
-
 * **List\<RankDef> incompatibleRanks** \
 _Other ranks which if chosen, prevents this rank from being chosen_
 
@@ -50,9 +41,6 @@ _Text added to the effect text on the rank info page, this is mostly for when yo
 
 * **Vector2 colonyLimitOfRank** \
 _This limits the amount of pawns in the colony that can have this rank, it uses a vector where x defines the starting amount allowed and y how many pawns is needed before another "slot" is available_
-
-* **Vector2 displayPosition** \
-_position in the tree (0,0) is set as in the middle all the way to the left_
 
 * **bool defaultFirstRank** \
 _Whether this is the default rank to have selected when changing trees - usually the "starting rank"_
