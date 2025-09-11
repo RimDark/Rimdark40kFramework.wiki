@@ -20,8 +20,8 @@ These fields can be used if the rank category should only be locked if the pawn 
 * **List\<RankCategorySpecificData> rankRequirementsOneAmong** \
 _List of rank requirements and display position for this catergory_
 
-* **RankCategorySpecificData**
-_Has the following things_
+* **RankCategorySpecificData** \
+_Has the following things:_
 
 * **RankDef rankDef** \
 _rankDef in question_
