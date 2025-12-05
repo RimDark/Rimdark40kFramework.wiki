@@ -6,7 +6,7 @@ _Path to icon of the rank as shown in the tree_
 * **List\<RankDef> incompatibleRanks** \
 _Other ranks which if chosen, prevents this rank from being chosen_
 
-* **List\<Aptitude>**  \
+* **List\<Aptitude> requiredSkills**  \
 _Required skill level before it can be chosen_
 
 * **List\<GeneDef> requiredGenesAll** \
