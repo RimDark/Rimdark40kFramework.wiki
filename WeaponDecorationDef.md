@@ -23,3 +23,6 @@ _Draw size of the deco_
 
 * **bool isIncompatibleWithBaseTexture** \
 _Mark this deco as incompatible with base texture, used for when a deco should be available for alternative abse textures but not the base texture_
+
+* **WeaponDecorationTypeDef decorationType** \
+_What type of deco it belongs to, this is purely for sorting_
