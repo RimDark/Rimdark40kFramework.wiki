@@ -39,3 +39,6 @@ _Flags which can be added to decorations, used to change texture and mask of the
 
 * **ShaderTypeDef shaderType** \
 _Shader type to use for the extra decoration_
+
+* **Draw drawData** \
+_Has a bunch of data regarding layering, offset and such_
