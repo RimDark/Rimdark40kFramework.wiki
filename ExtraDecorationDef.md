@@ -1,4 +1,4 @@
-The ExtraDecorationDef has all of the same fields as DecorationDef and the following fields:
+The ExtraDecorationDef has all of the same fields as DecorationDef and the following fields (Tho not all of those may do something):
 
 * **boolisHelmetDecoration** \
 _Whether its a helmet deco_
