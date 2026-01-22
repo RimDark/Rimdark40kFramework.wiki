@@ -1,4 +1,4 @@
-The WeaponDecorationDef has all of the same fields as DecorationDef and the following fields:
+The WeaponDecorationDef has all of the same fields as DecorationDef and the following fields (Tho not all of those may do something):
 
 * **int layerPlacement** \
 _Governs the queue of deco placement, meaning higher numbers will be shown on top of lower numbered deco if their position conflict_
