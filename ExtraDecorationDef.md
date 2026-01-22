@@ -4,7 +4,7 @@ The ExtraDecorationDef has all of the same fields as DecorationDef and the follo
 _Shader type to use for the extra decoration_
 
 * **boolisHelmetDecoration** \
-_whether its a helmet deco_
+_Whether its a helmet deco_
 
 * **List\<Rot4> defaultShowRotation** \
 _The rotations for which the texture should be visible_
@@ -25,7 +25,7 @@ _Whether it has the armor color as a pallete option_
 _Wether it uses armor color as default colors_
 
 * **List\<string>appliesTo** \
-What armors it applies two, use defname_
+_What armors it applies two, use defname_
 
 * **bool appliesToAll** \
 _whether it applies to all apparel_
@@ -34,10 +34,10 @@ _whether it applies to all apparel_
 _Default mask_
 
 * **bool useMask** \
-_Whether it should use a mask_
+_Whether it should use masks_
 
 * **int colorAmount** \
-_Amount of colors shown when coloring deco_
+_Amount of colors available to change when coloring deco_
 
 * **bool drawInHeadSpace** \
 _Should it be drawn in the headspace, usefull if the deco is applied from a body apparel, but it reaches into head space_
@@ -46,4 +46,4 @@ _Should it be drawn in the headspace, usefull if the deco is applied from a body
 _Draw size of the deco_
 
 * **List<BodyTypeDef> appliesToBodyTypes** \
-List of bodytypes the deco applies to_
+_List of bodytypes the deco applies to, this is used to to make sure deco warps correctly with bodytypes, if left empty the same default texture will be used for all bodytypes_
