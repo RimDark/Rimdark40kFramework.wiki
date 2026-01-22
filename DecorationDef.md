@@ -37,3 +37,5 @@ _Required hediff among any to be able to select deco_
 * **List\<DecorationFlag> DecorationFlags** \
 _Flags which can be added to decorations, used to change texture and mask of the deco if flag is present on apparel, weapon, gene, traits or hediffs_
 
+* **ShaderTypeDef shaderType** \
+_Shader type to use for the extra decoration_
