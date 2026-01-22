@@ -6,14 +6,11 @@ _Whether its a helmet deco_
 * **List\<Rot4> defaultShowRotation** \
 _The rotations for which the texture should be visible_
 
-* **Draw drawData** \
-_Has a bunch of data regarding layering, offset and such_
-
 * **bool colourable** \
 _Whether it can be colored_
 
 * **bool flipable** \
-_Whether it can be flipped
+_Whether it can be flipped_
 
 * **bool hasArmorColourPaletteOption** \
 _Whether it has the armor color as a pallete option_
