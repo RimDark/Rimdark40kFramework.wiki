@@ -1,8 +1,5 @@
 The ExtraDecorationDef has all of the same fields as DecorationDef and the following fields:
 
-* **ShaderTypeDef shaderType** \
-_Shader type to use for the extra decoration_
-
 * **boolisHelmetDecoration** \
 _Whether its a helmet deco_
 
