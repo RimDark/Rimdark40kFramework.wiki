@@ -68,3 +68,6 @@ _Shader type to use for the extra decoration_
 
 * **Draw drawData** \
 _Has a bunch of data regarding layering, offset and such_
+
+* **Vector2 drawSize** \
+_Draw size of the deco_
