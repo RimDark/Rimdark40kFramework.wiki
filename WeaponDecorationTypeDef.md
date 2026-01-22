@@ -1,0 +1,1 @@
+WeaponDecorationTypeDef is a def type purely used for sorting and has no fields except the default Def fields
