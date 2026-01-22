@@ -18,8 +18,5 @@ _Wether it uses armor color as default colors_
 * **bool drawInHeadSpace** \
 _Should it be drawn in the headspace, usefull if the deco is applied from a body apparel, but it reaches into head space_
 
-* **Vector2 drawSize** \
-_Draw size of the deco_
-
 * **List<BodyTypeDef> appliesToBodyTypes** \
 _List of bodytypes the deco applies to, this is used to to make sure deco warps correctly with bodytypes, if left empty the same default texture will be used for all bodytypes_
