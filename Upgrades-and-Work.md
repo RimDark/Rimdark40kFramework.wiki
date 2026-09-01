@@ -185,7 +185,7 @@ the pawn just works.
 | Adding a decoration or upgrade | `workAmount` (default `100`) |
 | Removing one | `workAmount × removalWorkFactor` (default `0.5`, so `50`) |
 | Any colour, mask, colour-preset **or alternate base texture** change | flat `appearanceChangeWorkAmount` (default `200`), **once per item** |
-| Anything at all changed | never less than `minimumWorkAmount` (default `200`) |
+| Anything at all changed | never less than `minimumWorkAmount` (default `50`) |
 
 Everything queued in one sitting is summed, then floored at the minimum. Adding is charged in full
 every time, whether or not the decoration was already unlocked — the resources are one-time, the
@@ -214,10 +214,10 @@ Four settings under **Mod Options → RimDark 40k - Framework → Customization*
 
 | Setting | Field | Default |
 |---|---|---|
-| Fitting takes work and materials | `decorationWorkEnabled` | `true` |
-| Decorations and upgrades cost materials | `decorationCostEnabled` | `true` |
+| Fitting decorations and upgrades takes work | `decorationWorkEnabled` | `true` |
+| Fitting decorations and upgrades cost materials | `decorationCostEnabled` | `true` |
 | Work for a colour or texture change | `appearanceChangeWorkAmount` | `200` |
-| Minimum work for any change | `minimumWorkAmount` | `200` |
+| Minimum work for any change | `minimumWorkAmount` | `50` |
 
 The two switches are **independent**:
 
