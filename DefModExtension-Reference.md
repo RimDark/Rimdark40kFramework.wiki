@@ -91,6 +91,34 @@ Controls whether this archite gene needs to be present on **both** biological pa
 inheritable by their child, rather than vanilla's usual one-parent-suffices archite inheritance
 (`HarmonyPatch_SpecificInheritableArchiteGenes`).
 
+### `DefModExtension_IgnoreMovespeedDecrease`
+
+```xml
+<!-- on the GeneDef -->
+<li Class="Core40k.DefModExtension_IgnoreMovespeedDecrease" />
+```
+A pawn with an active gene carrying this extension ignores the **negative** `MoveSpeed`
+`equippedStatOffsets` of everything it wears - the mechanism behind "power armour does not slow
+this one down." A transpiler in `StatWorker.StatOffsetFromGear` replaces the penalty with `0`
+(`HarmonyPatch_IgnoreMovespeedDecrease`); positive offsets, and offsets contributed by decorations
+or other comps, are untouched.
+
+The same extension may optionally be put on an **apparel's** `ThingDef` to choose what the penalty
+is replaced with instead of `0`:
+
+```xml
+<!-- on the apparel's ThingDef -->
+<li Class="Core40k.DefModExtension_IgnoreMovespeedDecrease">
+  <newMoveSpeedOffset>-0.05</newMoveSpeedOffset>
+</li>
+```
+
+Once a penalty has been negated to nothing, the item stops being listed under Move Speed
+altogether - no `+0` row in the item's "Equipped stat offsets" card, and no line (or hyperlink, or
+"Relevant gear" header) on the pawn's Move Speed stat card. An item whose net offset is still
+non-zero keeps its real line. The item's card outside a wearer's context still shows the honest
+penalty, since it applies to anyone without the gene.
+
 ### `DefModExtension_GeneDisabledBy`
 
 See [Gene System](Gene-System#gene_disabledby) — pairs with `Gene_DisabledBy`.
