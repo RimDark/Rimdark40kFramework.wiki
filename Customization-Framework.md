@@ -1,11 +1,14 @@
 # Customization Framework
 
 The customization framework is the shared dialog/tab plumbing behind the "style at a styling
-station" feature. It doesn't do anything on its own — it hosts three concrete features that
-plug into it: [multi-colour recolouring](#multi-colour-recolouring), swappable
-**alternate base textures**, and [decorations](Decorations). If you only need one of those
-features on a piece of apparel or a weapon, you still go through the pieces on this page to wire
-it up.
+station" feature. It doesn't do anything on its own — it hosts the concrete features that plug into
+it: [multi-colour recolouring](#multi-colour-recolouring), swappable **alternate base textures**,
+[decorations](Decorations), and [upgrades](Upgrades-and-Work). If you only need one of those on a
+piece of apparel or a weapon, you still go through the pieces on this page to wire it up.
+
+Accepting the dialog does not apply anything straight away: the pawn works at the station for the
+combined work amount of everything that changed, and any upgrade costs are paid when that work
+finishes. See [Upgrades and Work](Upgrades-and-Work).
 
 ## The pieces
 
@@ -13,11 +16,22 @@ it up.
 |---|---|
 | `CustomizationTabDef` | A `Def` describing one tab in the customization dialog: a label and a `tabDrawerClass` (a `Type` deriving from `CustomizerTabDrawer`). |
 | `CustomizerTabDrawer` | Base class for a tab's drawing/lifecycle logic: `Setup`, `DrawTab`, `OnAccept`, `OnReset`, `OnClose`. |
-| `DefModExtension_AvailableDrawerTabDefs` | Put on a `ThingDef` (apparel or weapon). `tabDefs` is the list of `CustomizationTabDef`s that item offers in the dialog. **This is how you opt an item into the dialog at all.** |
-| `Dialog_CustomizeApparel` / `Dialog_CustomizeWeapon` | The actual window. Built from every worn apparel item (or the equipped weapon) carrying `DefModExtension_AvailableDrawerTabDefs`, unioning all their tabs into one tabbed dialog. |
-| `DefModExtension_AllowColoringOfThings` | Put on a `ThingDef` to add a right-click float menu option ("Change apparel decoration" / "Change weapon decoration") that opens the dialog. |
+| `CustomizationTabWorker` | Decides which items a tab shows up on. Set per tab as `workerClass`; the built-ins are `_Comp`, `_Decoration`, `_Upgrade` and `_AlternateTexture`. |
+| `CustomizationTabResolver` | Works out `ThingDef` → tabs at runtime and caches it. **This is what opts an item into the dialog** — there is nothing to declare per item. |
+| `DecorationIndex` | Startup index of which decorations/alternate forms/masks apply to which `ThingDef`, built once. Backs the resolver and the tab drawers. |
+| `Dialog_CustomizeApparel` / `Dialog_CustomizeWeapon` | The actual window. Built from every worn apparel item (or the equipped weapon) that resolves at least one tab, unioning all their tabs into one tabbed dialog. |
+| `DefModExtension_AllowColoringOfThings` | Put on the *station* `ThingDef` to add a right-click float menu option ("Customize armor" / "Customize weapon") that opens the dialog. |
 
 ### Opting an item into the dialog
+
+**You don't.** Tabs are worked out automatically from what the item actually has. A tab shows for a
+`ThingDef` when both of these are true:
+
+- the item carries the comp(s) that tab's drawer operates on, and
+- there is at least one piece of content for that tab applying to the item — a decoration, an
+  upgrade, or an alternate base form.
+
+So an item just needs its comps, and the decorations that name it in their `appliesTo`:
 
 ```xml
 <ThingDef ParentName="ApparelMakeableBase">
@@ -27,39 +41,65 @@ it up.
     <li Class="Core40k.CompProperties_MultiColor">
       <colorMaskAmount>3</colorMaskAmount>
     </li>
+    <li Class="Core40k.CompProperties_Decorative">
+      <decorativeType>Body</decorativeType>
+    </li>
+    <li Class="Core40k.CompProperties_AlternateTexture" />
   </comps>
-  <modExtensions>
-    <li Class="Core40k.DefModExtension_AvailableDrawerTabDefs">
-      <tabDefs>
-        <li>BEWH_ArmorColoring</li>
-        <li>BEWH_ArmorDecoration</li>
-        <li>BEWH_ArmorAlternateBaseForms</li>
-      </tabDefs>
-    </li>
-    <li Class="Core40k.DefModExtension_AllowColoringOfThings">
-      <allowColoringOfApparel>true</allowColoringOfApparel>
-    </li>
-  </modExtensions>
 </ThingDef>
 ```
 
-The six built-in `CustomizationTabDef`s (`1.6/Defs/Customization/CustomizationTabDefs.xml`) are:
+That armour gets the Coloring tab (it has `CompMultiColor`), the Decoration tab and/or the Upgrades
+tab (it has `CompDecorative`, and only if cosmetic decorations / upgrades actually exist for it), and
+the Alternate base textures tab (it has `CompAlternateTexture`, and only if alternate forms exist).
+No tab ever appears empty.
 
-| defName | Tab | Drawer |
-|---|---|---|
-| `BEWH_ArmorColoring` | Armor Coloring | `ArmorColoringTab` |
-| `BEWH_ArmorDecoration` | Armor Decoration | `ArmorDecorationTab` |
-| `BEWH_ArmorAlternateBaseForms` | Alternate base textures | `ArmorAlternateTextureTab` |
-| `BEWH_WeaponColoring` | Weapon Coloring | `WeaponColoringTab` |
-| `BEWH_WeaponDecoration` | Weapon Decoration | `WeaponDecorationTab` |
-| `BEWH_WeaponAlternateBaseForms` | Alternate base textures | `WeaponAlternateTextureTab` |
+Resolution is per-`ThingDef` and independent of the pawn, so a tab still appears when everything in
+it is requirement-locked for the current wearer — a greyed-out entry with its requirements in the
+tooltip is how the player learns the content exists.
 
-You only list the tabs relevant to the item — an item with no `CompDecorative`/`CompWeaponDecoration`
-shouldn't list a decoration tab.
+The eight built-in `CustomizationTabDef`s (`1.6/Defs/Customization/CustomizationTabDefs.xml`):
 
-> **Legacy path, don't use it:** `CompProperties_MultiColor.tabDefs` (an `[Obsolete]` field) used
-> to be how tabs were declared, directly on the color comp. `CompProperties_MultiColor.ResolveReferences`
-> logs a warning if it's still set. Always use `DefModExtension_AvailableDrawerTabDefs` instead.
+| defName | Tab | Drawer | Requires | Shown when |
+|---|---|---|---|---|
+| `BEWH_ArmorColoring` | Armor Coloring | `ArmorColoringTab` | `CompMultiColor` | always, on apparel |
+| `BEWH_ArmorDecoration` | Armor Decoration | `ArmorDecorationTab` | `CompDecorative` | a cosmetic decoration applies |
+| `BEWH_ArmorUpgrades` | Armor Upgrades | `ArmorUpgradeTab` | `CompDecorative` | an upgrade applies |
+| `BEWH_ArmorAlternateBaseForms` | Alternate base textures | `ArmorAlternateTextureTab` | `CompAlternateTexture` | an alternate form applies |
+| `BEWH_WeaponColoring` | Weapon Coloring | `WeaponColoringTab` | `CompMultiColor` | always, on weapons |
+| `BEWH_WeaponDecoration` | Weapon Decoration | `WeaponDecorationTab` | `CompWeaponDecoration` | a cosmetic decoration applies |
+| `BEWH_WeaponUpgrades` | Weapon Upgrades | `WeaponUpgradeTab` | `CompWeaponDecoration` | an upgrade applies |
+| `BEWH_WeaponAlternateBaseForms` | Alternate base textures | `WeaponAlternateTextureTab` | `CompAlternateTexture` | an alternate form applies |
+
+See [Upgrades and Work](Upgrades-and-Work) for what separates the Decoration and Upgrades tabs.
+
+### Adding your own tab
+
+```xml
+<Core40k.CustomizationTabDef>
+  <defName>MyMod_SomeTab</defName>
+  <label>Some Tab</label>
+  <description>...</description>
+  <tabDrawerClass>MyMod.SomeTabDrawer</tabDrawerClass>
+  <workerClass>Core40k.CustomizationTabWorker_Comp</workerClass>
+  <requiredComps>
+    <li>MyMod.CompSomething</li>
+  </requiredComps>
+  <targetKind>Apparel</targetKind>   <!-- Any (default) | Apparel | Equipment -->
+  <sortOrder>5</sortOrder>
+</Core40k.CustomizationTabDef>
+```
+
+`requiredComps` matches subclasses too, so listing `Core40k.CompDecorativeBase` also matches
+`CompDecorative` and `CompWeaponDecoration`. `targetKind` exists because the armor and weapon
+Coloring tabs both require only `CompMultiColor` and are otherwise indistinguishable. For a tab that
+also needs content to exist, subclass `CustomizationTabWorker` and override `AppliesTo`.
+
+> **Legacy paths, both ignored:** `DefModExtension_AvailableDrawerTabDefs` (its `tabDefs` list) and
+> the older `CompProperties_MultiColor.tabDefs` are `[Obsolete]` and are **no longer read at all**.
+> The extension class is kept for one version so existing XML still parses; the framework logs one
+> aggregated startup warning naming every `ThingDef` that still carries it, so you can find and
+> delete them. Both are removed at 1.7.
 
 ## Multi-colour recolouring
 

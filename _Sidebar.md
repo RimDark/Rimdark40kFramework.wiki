@@ -6,6 +6,7 @@
 **Customization**
 * [Customization Framework](Customization-Framework)
 * [Decorations](Decorations)
+* [Upgrades and Work](Upgrades-and-Work)
 
 **Systems**
 * [Rank System](Rank-System)

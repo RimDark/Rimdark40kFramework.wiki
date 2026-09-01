@@ -1,10 +1,16 @@
 # Decorations
 
 Decorations are small attachable pieces layered on top of apparel or a weapon — trinkets, purity
-seals, decals, sights, wraps, a bayonet, an underbarrel launcher. They're one of the tabs hosted
-by the [Customization Framework](Customization-Framework) (`BEWH_ArmorDecoration` /
-`BEWH_WeaponDecoration`), and can also be applied directly through def extensions without the
-player ever opening the dialog (starting pawnkind loadouts, presets).
+seals, decals, sights, wraps, a bayonet, an underbarrel launcher. They're hosted by the
+[Customization Framework](Customization-Framework) across two tabs — `BEWH_ArmorDecoration` /
+`BEWH_WeaponDecoration` for purely cosmetic pieces, and `BEWH_ArmorUpgrades` /
+`BEWH_WeaponUpgrades` for anything that grants stats, abilities, tools or verbs. They can also be
+applied directly through def extensions without the player ever opening the dialog (starting
+pawnkind loadouts, presets).
+
+Fitting one at a station costs work, and may cost materials the first time it goes on a given item.
+Both are covered on [Upgrades and Work](Upgrades-and-Work), along with what puts a decoration on the
+Upgrades tab rather than the Decoration tab.
 
 ## Shared base: `DecorationDef`
 
@@ -32,6 +38,12 @@ which carries the fields common to every decoration:
 | `mustHaveRank` / `mustHaveGene` / `mustHaveTrait` / `mustHaveHediff` | requirement lists | Gate the decoration to pawns meeting them — enforced by `HasRequirements(pawn, out lockedReason)`, shown greyed-out with a tooltip reason otherwise |
 | `statOffsets` / `statFactors` | `List<StatModifier>` | Applied to the wearer/weapon while attached (see below) |
 | `givesAbilities` / `givesVFEAbilities` | ability lists | Granted while attached, removed when detached |
+| `cost` | `List<ThingDefCountClass>` | One-off materials to unlock this decoration on an individual item — see [Upgrades and Work](Upgrades-and-Work#cost-and-per-item-unlocks) |
+| `workAmount` / `removalWorkFactor` | `float` | Work to fit (default `100`) and to remove (default `× 0.5`) |
+| `isUpgrade` | `bool?` | `null` auto-detects whether this belongs on the Upgrades tab; set explicitly to force it |
+
+Anything in the last three rows only matters at a styling station — see
+[Upgrades and Work](Upgrades-and-Work).
 
 ### Decoration categories
 
@@ -51,7 +63,12 @@ change) and surface on the item's info card under **Decoration Offsets** / **Dec
 (`Core40kDefOf.BEWH_DecorationOffsets`/`BEWH_DecorationFactors`). Requirements
 (`mustHaveRank`/`mustHaveGene`/`mustHaveTrait`/`mustHaveHediff`) are re-checked whenever the item
 is equipped (`RemoveInvalidDecorations`), so a decoration a pawn no longer qualifies for is
-stripped automatically rather than left silently attached.
+stripped automatically rather than left silently attached. A decoration stripped that way costs no
+work, and its unlock is kept — refitting it once the pawn qualifies again is free.
+
+A decoration that carries `statOffsets`, `statFactors` or ability grants is automatically classed as
+an **upgrade** and moves to the Upgrades tab; see
+[Upgrades and Work](Upgrades-and-Work#what-counts-as-an-upgrade).
 
 ## Armor decorations
 
@@ -89,6 +106,9 @@ decoration def type.
   </appliesToBodyTypes>
 </Core40k.ExtraDecorationDef>
 ```
+
+(`BEWH_Deco_ShoulderPad_SkullTrophy` above has no `statOffsets` or abilities, so it stays on the
+Decoration tab. Add either and it moves to the Upgrades tab.)
 
 `ExtraDecorationDef`-only fields: `decorativeType` (comp property: `Body` or `Head`, controlling
 which `PawnRenderNode` it attaches to — see `PawnRenderNodeWorker_AttachmentExtraDecorationBody`/
@@ -216,3 +236,8 @@ Other fields: `disablesWeaponVerbs` (matches `VerbProperties.label`) and `disabl
 their colours/flip state/mask) that can be saved from the customization tab
 (`Dialog_EditExtraDecorationPresets`) and re-applied in one click, or assigned as a pawnkind's
 default via `DefModExtension_PawnKindCustomization.extraDecorationPreset`.
+
+A preset loaded by the player queues purchases for anything in it that isn't unlocked on that item
+yet, and the whole bill is confirmed on Accept. A preset applied during pawn generation is always
+free. Presets replace the item's whole decoration set, cosmetic pieces and upgrades alike — unlike
+the per-tab **Remove All** button, which only clears what the tab it was pressed on is showing.

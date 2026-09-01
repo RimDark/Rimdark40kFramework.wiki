@@ -19,6 +19,7 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
 | [Getting Started](Getting-Started) | Depending on the framework, project layout, `Core40kDefOf`, versioning |
 | [Customization Framework](Customization-Framework) | The styling-station dialog, tabs, multi-colour system, alternate base textures, mask defs, presets |
 | [Decorations](Decorations) | Attachable armor & weapon decorations, including decorations that grant melee tools/verbs |
+| [Upgrades and Work](Upgrades-and-Work) | What makes a decoration an upgrade, per-item material costs, and the work a pawn does at the station |
 | [Rank System](Rank-System) | `RankDef`/`RankCategoryDef`, requirements, colony limits, pawnkind pre-unlocked ranks, eligibility notifications |
 | [Changeable Ammo](Changeable-Ammo) | `Comp_AmmoChanger` — swappable firing modes/ammo with their own stats |
 | [Voidfaring System](Voidfaring-System) | Gravship/ship crew stats (Odyssey gravships and Save Our Ship 2) |
@@ -34,12 +35,16 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
 - **A rank system** — configurable rank trees with skill/gene/trait/hediff/royal-title
   requirements, colony population limits, per-rank stat/hediff/ability grants, and a dedicated
   pawn inspect tab.
-- **A styling-station customization framework** — a shared dialog + tab system that any apparel
-  or weapon can opt into, backing three concrete features: multi-colour (2–3 colour) recolouring,
-  swappable alternate base textures, and attachable decorations.
+- **A styling-station customization framework** — a shared dialog + tab system that works out which
+  tabs an item offers from the comps it carries and the content that applies to it, backing
+  multi-colour (2–3 colour) recolouring, swappable alternate base textures, decorations, and
+  upgrades.
 - **A decoration system** — small attachable pieces (trinkets, purity seals, sights, bayonets,
   underbarrel launchers, etc.) with their own colours, stat modifiers, requirements, and — for
   weapons — the ability to grant extra melee tools or ranged verbs.
+- **Upgrades, costs and station work** — decorations that do more than decorate get their own tab,
+  can charge a one-off material cost per item, and are fitted by a pawn working at the station
+  rather than applied instantly.
 - **A changeable-ammo system** — a gizmo that swaps a weapon's projectile/firing mode, with each
   mode able to override burst count, range, warmup time, and any other weapon stat.
 - **Voidfaring bonuses** — pawn stats that boost Odyssey gravships and (optionally) Save Our

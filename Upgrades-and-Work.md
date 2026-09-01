@@ -1,0 +1,172 @@
+# Upgrades and Work
+
+Fitting something at a styling station is a job, not a menu click. This page covers the three
+mechanics layered on top of [decorations](Decorations): what makes a decoration an **upgrade**, the
+one-off **cost** of unlocking one on a specific item, and the **work** a pawn does before any of it
+takes effect.
+
+All of it applies to the [Customization Framework](Customization-Framework) as a whole, not just
+decorations — recolouring an item and swapping its base texture are charged work too.
+
+## What counts as an upgrade
+
+A decoration is an **upgrade** if it does anything beyond looking nice. Upgrades get their own tab
+(`BEWH_ArmorUpgrades` / `BEWH_WeaponUpgrades`) next to the Decoration tab; everything else stays on
+the Decoration tab. The split is automatic:
+
+| Condition | Where it goes |
+|---|---|
+| `statOffsets` or `statFactors` is non-empty | Upgrades |
+| `givesAbilities` or `givesVFEAbilities` is non-empty | Upgrades |
+| (weapons) grants or suppresses `tools`/`verbs`, or has a `verbModifier` | Upgrades |
+| none of the above | Decoration |
+
+Override it per def when the automatic answer is wrong:
+
+```xml
+<isUpgrade>false</isUpgrade>   <!-- force onto the Decoration tab -->
+<isUpgrade>true</isUpgrade>    <!-- force onto the Upgrades tab -->
+```
+
+Note that **`cost` alone does not make something an upgrade** — a purely cosmetic gold-trimmed badge
+is allowed to cost gold and still live on the Decoration tab.
+
+The tab only appears on items that actually have upgrades applying to them, and nothing needs to be
+declared per `ThingDef` — see
+[Opting an item into the dialog](Customization-Framework#opting-an-item-into-the-dialog).
+
+## Cost and per-item unlocks
+
+Any decoration can declare a `cost`, written exactly like `ThingDef.costList`:
+
+```xml
+<Core40k.ExtraDecorationDef>
+  <defName>BEWH_Upgrade_AuxiliaryGrav</defName>
+  <label>auxiliary grav-chute</label>
+  <!-- ...graphics... -->
+  <statOffsets>
+    <MoveSpeed>0.4</MoveSpeed>          <!-- makes it an upgrade automatically -->
+  </statOffsets>
+
+  <cost>
+    <Steel>30</Steel>
+    <ComponentIndustrial>2</ComponentIndustrial>
+  </cost>
+  <workAmount>240</workAmount>
+  <removalWorkFactor>0.5</removalWorkFactor>
+</Core40k.ExtraDecorationDef>
+```
+
+The cost is charged **once per individual item**, not once per decoration def and not once per
+colony. Paying it permanently unlocks that decoration on *that specific armour piece or weapon*:
+afterwards it can be taken off and refitted as often as the player likes, for free. **Nothing is
+ever refunded** on removal.
+
+Materials come out of **colony storage only** — stacks in a stockpile or other valid storage that the
+pawn can reach and that aren't forbidden. A stack lying loose on the ground outside storage is
+ignored, the same way a bill at a workbench ignores it. The pawn fetches what it needs before
+starting work; see [Work](#work) below.
+
+Because the unlock lives on the item's comp instance, two identical suits of power armour track
+their unlocks separately, and an unlock travels with the item when it is traded, stored, or handed to
+another pawn.
+
+Decorations that arrive *with* an item are unlocked outright and never billed — those from
+`CompProperties_Decorative.decorations`, and anything applied by
+[`DefModExtension_PawnKindCustomization`](Customization-Framework#applying-default-looks-per-pawnkindfaction)
+during pawn generation.
+
+In the picker, a decoration you haven't paid for yet on this item is tinted gold with a tooltip
+saying so; one you can't currently afford is greyed out and unclickable, the same treatment as a
+decoration whose rank/gene requirement isn't met.
+
+**Presets queue purchases.** Loading a [preset](Decorations#presets) containing upgrades you haven't
+bought on that item adds them like anything else, and the whole bill is confirmed on Accept — so
+dropping a preset onto a fresh piece is a legitimate way to buy a full loadout in one go.
+
+### Save compatibility
+
+Anything already fitted when a save is loaded is unlocked automatically. An existing colony never
+opens to find the armour it is already wearing marked as locked and unpaid.
+
+## Work
+
+Pressing **Accept** prices the change and asks for confirmation. The pawn then:
+
+1. walks to each stack of materials the change needs and picks it up,
+2. carries it all back to the station,
+3. works off the combined work amount,
+4. and only then are the materials spent and the change applied.
+
+Nothing — not the visuals, not the stats, not the abilities, not the resource cost — takes effect
+until that work finishes. If the change costs no materials, the fetching step is skipped entirely and
+the pawn just works.
+
+| Change | Work |
+|---|---|
+| Adding a decoration or upgrade | `workAmount` (default `100`) |
+| Removing one | `workAmount × removalWorkFactor` (default `0.5`, so `50`) |
+| Any colour, mask, colour-preset **or alternate base texture** change | flat `appearanceChangeWorkAmount` (default `200`), **once per item** |
+| Anything at all changed | never less than `minimumWorkAmount` (default `200`) |
+
+Everything queued in one sitting is summed, then floored at the minimum. Adding is charged in full
+every time, whether or not the decoration was already unlocked — the resources are one-time, the
+labour is not.
+
+The appearance charge is per **item**, not per change: recolouring three decorations and swapping two
+masks on one cuirass is 200, not 1000. Two apparel items each recoloured is 400.
+
+Work is consumed at the pawn's `GeneralLaborSpeed`.
+
+### What happens if it's interrupted
+
+Materials are only spent when the work completes, so an interrupted refit costs the player nothing.
+If the job is cancelled, the pawn is drafted, or the station is destroyed mid-work, the queued change
+is dropped and the gear is left exactly as it was. Anything the pawn already picked up stays in its
+inventory and gets hauled back to storage by the usual behaviour — nothing is destroyed.
+
+If the materials are gone or already claimed by another job by the time the pawn goes to fetch them,
+the job ends with a message and nothing is applied. The bill is checked on Accept, again when the
+fetch list is built, and again on completion — and it's all-or-nothing at every step.
+
+## Mod settings
+
+Four settings under **Mod Options → RimDark 40k - Framework → Customization** (see
+[Mod Settings](Mod-Settings)):
+
+| Setting | Field | Default |
+|---|---|---|
+| Fitting takes work and materials | `decorationWorkEnabled` | `true` |
+| Decorations and upgrades cost materials | `decorationCostEnabled` | `true` |
+| Work for a colour or texture change | `appearanceChangeWorkAmount` | `200` |
+| Minimum work for any change | `minimumWorkAmount` | `200` |
+
+The two switches are **independent**:
+
+| Work | Cost | Result |
+|---|---|---|
+| on | on | Pay at the station when the work finishes. The normal case. |
+| on | off | The pawn still works; nothing is charged. |
+| off | on | The bill is confirmed and paid on Accept; changes apply immediately. |
+| off | off | Accept applies everything at once, as if none of this existed. |
+
+Anything fitted while cost is switched off stays permanently unlocked on that item, so turning the
+setting back on will not retroactively re-lock it and charge you again.
+
+With work switched off there is no job for the pawn to run, so materials are deducted from storage
+directly on Accept rather than being fetched.
+
+## Fields reference
+
+Added to `DecorationDef`, so available on both `ExtraDecorationDef` (armor) and
+`WeaponDecorationDef`:
+
+| Field | Type | Default | Meaning |
+|---|---|---|---|
+| `cost` | `List<ThingDefCountClass>` | empty | One-off materials to unlock this on an individual item. `<Steel>30</Steel>` shorthand or the long `<li><thingDef>…</thingDef><count>…</count></li>` form. |
+| `workAmount` | `float` | `100` | Work to fit it. Charged on every add, unlocked or not. |
+| `removalWorkFactor` | `float` | `0.5` | Removal work as a fraction of `workAmount`. |
+| `isUpgrade` | `bool?` | `null` | `null` auto-detects; set explicitly to force a tab. |
+
+`ConfigErrors` rejects a negative `workAmount` or `removalWorkFactor`, and cost entries with no
+`thingDef` or a count of zero or less.
