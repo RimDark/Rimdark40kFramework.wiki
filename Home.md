@@ -62,23 +62,3 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
   ability grants.
 - Loads after `Ludeon.RimWorld`, `brrainz.harmony`, `OskarPotocki.VanillaFactionsExpanded.Core`,
   and `SmashPhil.VehicleFramework`.
-
-## Migrating this folder into the GitHub Wiki
-
-These pages are written to drop directly into a GitHub wiki with no changes: every internal link
-points at another page's name without the `.md` extension (`Rank-System`, etc.). GitHub wiki
-renders each page at a URL named after its file (`Page-Name.md` becomes `/wiki/Page-Name`), and
-only resolves links in that extension-less form to the rendered page — a link that still has
-`.md` on the end opens the raw file content instead.
-
-```
-git clone https://github.com/Phonicmas/Rimdark40kFramework.wiki.git
-cp Documentation/*.md Rimdark40kFramework.wiki/
-cd Rimdark40kFramework.wiki
-git add .
-git commit -m "Import framework documentation"
-git push
-```
-
-`_Sidebar.md` is a GitHub wiki special page — once pushed, it renders automatically as the wiki's
-sidebar navigation on every page.
