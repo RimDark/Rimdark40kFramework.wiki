@@ -1,9 +1,9 @@
 # Upgrades and Work
 
-Fitting something at a styling station is a job, not a menu click. This page covers the three
-mechanics layered on top of [decorations](Decorations): what makes a decoration an **upgrade**, the
-one-off **cost** of unlocking one on a specific item, and the **work** a pawn does before any of it
-takes effect.
+Fitting something at a styling station is a job, not a menu click. This page covers the mechanics
+layered on top of [decorations](Decorations): what makes a decoration an **upgrade**, **internal
+upgrades** that change what an item does without changing how it looks, the one-off **cost** of
+unlocking one on a specific item, and the **work** a pawn does before any of it takes effect.
 
 All of it applies to the [Customization Framework](Customization-Framework) as a whole, not just
 decorations — recolouring an item and swapping its base texture are charged work too.
@@ -16,8 +16,9 @@ the Decoration tab. The split is automatic:
 
 | Condition | Where it goes |
 |---|---|
+| `isInternal` is true | Upgrades |
 | `statOffsets` or `statFactors` is non-empty | Upgrades |
-| `givesAbilities` or `givesVFEAbilities` is non-empty | Upgrades |
+| `givesAbilities`, `givesVFEAbilities` or `givesHediffs` is non-empty | Upgrades |
 | (weapons) grants or suppresses `tools`/`verbs`, or has a `verbModifier` | Upgrades |
 | none of the above | Decoration |
 
@@ -34,6 +35,76 @@ is allowed to cost gold and still live on the Decoration tab.
 The tab only appears on items that actually have upgrades applying to them, and nothing needs to be
 declared per `ThingDef` — see
 [Opting an item into the dialog](Customization-Framework#opting-an-item-into-the-dialog).
+
+## Internal upgrades
+
+An **internal upgrade** changes what an item does without changing how it looks — a reinforced frame,
+a targeting matrix, a refined barrel. Set `isInternal` and give it no `drawnTextureIconPath`:
+
+```xml
+<Core40k.ExtraDecorationDef>
+  <defName>BEWH_Upgrade_ReinforcedFrame</defName>
+  <label>reinforced frame</label>
+  <iconPath>UI/Decoration/ReinforcedFrame_Icon</iconPath>   <!-- grid icon, still needed -->
+  <isInternal>true</isInternal>
+  <slotCost>1</slotCost>
+  <appliesTo><li>BEWH_Apparel_PowerArmor</li></appliesTo>
+
+  <statOffsets>
+    <ArmorRating_Sharp>0.15</ArmorRating_Sharp>
+  </statOffsets>
+  <statFactors>
+    <MoveSpeed>0.95</MoveSpeed>
+  </statFactors>
+
+  <cost><Plasteel>40</Plasteel></cost>
+  <workAmount>400</workAmount>
+</Core40k.ExtraDecorationDef>
+```
+
+They live in the **same Upgrades tab** as decorative upgrades, drawn last under their own **Internal**
+header. Nothing is rendered for them on the pawn or the weapon, and the colour, mask, flip and
+advanced-placement controls are hidden — `colourable` and `flipable` are forced off, and setting
+`drawnTextureIconPath` on one is a config error.
+
+Internal-ness is a flag rather than its own def type on purpose: it is orthogonal to armour vs weapon,
+so a `WeaponDecorationDef` can be internal and still use `verbModifier`, `tools` and `verbs`.
+
+### Slots
+
+Internal upgrades take up **slots**, and capacity is the `BEWH_InternalUpgradeSlots` stat on the
+ThingDef. It defaults to `0`, so an item takes no internal upgrades until it says otherwise:
+
+```xml
+<ThingDef ParentName="ApparelMakeableBase">
+  <defName>BEWH_Apparel_PowerArmor</defName>
+  <statBases>
+    <BEWH_InternalUpgradeSlots>3</BEWH_InternalUpgradeSlots>
+  </statBases>
+</ThingDef>
+```
+
+Each upgrade costs `slotCost` slots (default `1`). The Internal header shows `(2/3 slots)`, and
+anything that would not fit is greyed out with a tooltip saying so. Something already fitted is
+always clickable, so it can be taken back out to make room.
+
+Because capacity is a stat, an upgrade can **grant more slots** by carrying a `statOffset` for it —
+a chassis expansion that makes room for two more. The item's info card shows the resulting total.
+
+### Hediffs
+
+`givesHediffs` puts hediffs on whoever wears or holds the item, alongside `givesAbilities`:
+
+```xml
+<givesHediffs>
+  <li>BEWH_Hediff_StabiliserRig</li>
+</givesHediffs>
+```
+
+Abilities and hediffs from decorations are tied to the item being **worn**, not merely to the
+decoration being attached: they are granted when the item is equipped and taken back when it is
+unequipped. (Before this, abilities were handed out on attach and never removed on unequip, so they
+leaked onto the pawn permanently.)
 
 ## Cost and per-item unlocks
 
@@ -83,6 +154,13 @@ decoration whose rank/gene requirement isn't met.
 **Presets queue purchases.** Loading a [preset](Decorations#presets) containing upgrades you haven't
 bought on that item adds them like anything else, and the whole bill is confirmed on Accept — so
 dropping a preset onto a fresh piece is a legitimate way to buy a full loadout in one go.
+
+### What the item's info card shows
+
+An item's info card lists what is actually fitted, not just the summed numbers it produces:
+**Decorations fitted** and **Upgrades fitted** entries name each piece, marking internal ones, and
+spell out their stat offsets, factors and hediffs in the hover report. Items with internal slots also
+get an **Internal slots** line showing used versus total.
 
 ### Save compatibility
 
@@ -167,6 +245,15 @@ Added to `DecorationDef`, so available on both `ExtraDecorationDef` (armor) and
 | `workAmount` | `float` | `100` | Work to fit it. Charged on every add, unlocked or not. |
 | `removalWorkFactor` | `float` | `0.5` | Removal work as a fraction of `workAmount`. |
 | `isUpgrade` | `bool?` | `null` | `null` auto-detects; set explicitly to force a tab. |
+| `isInternal` | `bool` | `false` | Changes what the item does without changing how it looks. Nothing is drawn; takes internal slots. |
+| `slotCost` | `int` | `1` | Internal slots this fills. Only read when `isInternal`. |
+| `givesHediffs` | `List<HediffDef>` | empty | Hediffs on the wearer/holder while the item is equipped. |
+
+And on the ThingDef:
+
+| Stat | Default | Meaning |
+|---|---|---|
+| `BEWH_InternalUpgradeSlots` | `0` | How many internal upgrade slots the item has. Upgrades can offset it. |
 
 `ConfigErrors` rejects a negative `workAmount` or `removalWorkFactor`, and cost entries with no
 `thingDef` or a count of zero or less.

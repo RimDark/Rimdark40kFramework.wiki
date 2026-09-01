@@ -19,7 +19,7 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
 | [Getting Started](Getting-Started) | Depending on the framework, project layout, `Core40kDefOf`, versioning |
 | [Customization Framework](Customization-Framework) | The styling-station dialog, tabs, multi-colour system, alternate base textures, mask defs, presets |
 | [Decorations](Decorations) | Attachable armor & weapon decorations, including decorations that grant melee tools/verbs |
-| [Upgrades and Work](Upgrades-and-Work) | What makes a decoration an upgrade, per-item material costs, and the work a pawn does at the station |
+| [Upgrades and Work](Upgrades-and-Work) | What makes a decoration an upgrade, internal upgrades and slots, per-item material costs, and the work a pawn does at the station |
 | [Rank System](Rank-System) | `RankDef`/`RankCategoryDef`, requirements, colony limits, pawnkind pre-unlocked ranks, eligibility notifications |
 | [Changeable Ammo](Changeable-Ammo) | `Comp_AmmoChanger` — swappable firing modes/ammo with their own stats |
 | [Voidfaring System](Voidfaring-System) | Gravship/ship crew stats (Odyssey gravships and Save Our Ship 2) |
@@ -44,7 +44,8 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
   weapons — the ability to grant extra melee tools or ranged verbs.
 - **Upgrades, costs and station work** — decorations that do more than decorate get their own tab,
   can charge a one-off material cost per item, and are fitted by a pawn working at the station
-  rather than applied instantly.
+  rather than applied instantly. Internal upgrades change what an item does without changing how it
+  looks, and fit into a slot budget set per ThingDef.
 - **A changeable-ammo system** — a gizmo that swaps a weapon's projectile/firing mode, with each
   mode able to override burst count, range, warmup time, and any other weapon stat.
 - **Voidfaring bonuses** — pawn stats that boost Odyssey gravships and (optionally) Save Our

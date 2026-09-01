@@ -37,10 +37,12 @@ which carries the fields common to every decoration:
 | `incompatibleDecorations` | `List<DecorationDef>` | Mutually exclusive with these other decorations |
 | `mustHaveRank` / `mustHaveGene` / `mustHaveTrait` / `mustHaveHediff` | requirement lists | Gate the decoration to pawns meeting them — enforced by `HasRequirements(pawn, out lockedReason)`, shown greyed-out with a tooltip reason otherwise |
 | `statOffsets` / `statFactors` | `List<StatModifier>` | Applied to the wearer/weapon while attached (see below) |
-| `givesAbilities` / `givesVFEAbilities` | ability lists | Granted while attached, removed when detached |
+| `givesAbilities` / `givesVFEAbilities` | ability lists | Granted while the item is equipped, removed when it is unequipped or the decoration is detached |
 | `cost` | `List<ThingDefCountClass>` | One-off materials to unlock this decoration on an individual item — see [Upgrades and Work](Upgrades-and-Work#cost-and-per-item-unlocks) |
 | `workAmount` / `removalWorkFactor` | `float` | Work to fit (default `100`) and to remove (default `× 0.5`) |
 | `isUpgrade` | `bool?` | `null` auto-detects whether this belongs on the Upgrades tab; set explicitly to force it |
+| `isInternal` / `slotCost` | `bool` / `int` | Changes what the item does without changing how it looks — nothing is drawn, and it takes internal slots. See [Upgrades and Work](Upgrades-and-Work#internal-upgrades) |
+| `givesHediffs` | `List<HediffDef>` | Hediffs on the wearer/holder while the item is equipped |
 
 Anything in the last three rows only matters at a styling station — see
 [Upgrades and Work](Upgrades-and-Work).
