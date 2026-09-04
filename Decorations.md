@@ -125,6 +125,37 @@ for the two most common armor decoration slots, and `Dialog_EditExtraDecorationP
 reusable named preset (also loadable from XML via `DefModExtension_PawnKindCustomization.extraDecorationPreset`,
 see [Customization Framework](Customization-Framework#applying-default-looks-per-pawnkindfaction)).
 
+### Unequipped armor (ground, shelves, carried)
+
+Framework armor that is not being worn is rendered by `GroundDecorationRenderer` instead of the
+vanilla item icon. By default the item shows its **worn south texture** in its current colours,
+with its decorations laid out exactly as on a pawn (positions, layers, flips and per-item draw
+data all carry over), scaled uniformly from the 1.5 pawn mesh to `groundDrawSize`. Spawned items
+are printed into the map mesh once (via `PostPrintOnto`) and only re-printed when the cell is
+dirtied, which every appearance change already does, so there is no per-frame cost; carried items
+draw per frame through `DrawAt`. UI icons are untouched and keep the `graphicData` icon. Outfit
+stands have their own renderer (`OutfitStandDecorationRenderer`) and are unaffected.
+
+`CompProperties_Decorative` fields for the unworn look:
+
+| Field | Default | Effect |
+|---|---|---|
+| `groundDrawSize` | `1.2` | Size, in cells, of the 1.5 pawn frame on the ground. Scales base, nodes and decorations together. |
+| `drawRenderNodesOnGround` | `false` | Also draws the armor's `PawnRenderNodeWorker` such as the frameworks backpack one. Do note that if the PawnRenderNodeWorker is not pawn null guarded it might throw errors |
+| `useIconOnGround` | `false` | Keep the vanilla item icon and map decorations onto it proportionally instead. The icon is usually a different drawing from the worn texture, so expect to tune `groundDecorationOffset` (icon-space `Vector3`) and `groundDecorationScale` (`float`) per armor. |
+| `drawDecorationsOnGround` | `true` | Set `false` to draw the base look without decorations. |
+
+`ExtraDecorationDef.showOnGround` (default `true`) hides a single decoration on unworn items. Body
+decorations with `drawInHeadSpace` are never drawn on the ground, since the item has no head to
+sit on. Decorations whose `defaultShowRotation` does not include `South` are skipped.
+
+If the worn graphic cannot be resolved (no `wornGraphicPath`), the item falls back to icon mode.
+The whole feature is gated by the *Show decorations on unequipped armour and weapons* mod setting.
+
+Weapon decorations are drawn on unequipped weapons too, with no extra fields: a weapon's ground
+texture is its held texture, so the held placement applies unchanged (plus the item's ground
+rotation, including the shelf rotation).
+
 ## Weapon decorations
 
 `CompWeaponDecoration` (`CompProperties_WeaponDecoration`) is the comp; `WeaponDecorationDef` is

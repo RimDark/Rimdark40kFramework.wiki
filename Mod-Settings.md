@@ -19,6 +19,7 @@ settings window (`Core40kMod` / `CoreMod`, under **Mod Options → RimDark 40k -
 | Decorations per row | `decorationsPerRow` | `6` | Grid width (3–8) for the decoration picker in [decoration tabs](Decorations) |
 | Fitting takes work and materials | `decorationWorkEnabled` | `true` | When off, changes apply the moment **Accept** is pressed instead of sending the pawn to work at the station. Costs are still charged. |
 | Decorations and upgrades cost materials | `decorationCostEnabled` | `true` | When off, nothing is ever charged and nothing reads as locked. Work still applies. |
+| Show decorations on unequipped armour and weapons | `showDecorationsOnGround` | `true` | Renders framework armor and weapons on the ground, on shelves and while carried with their colours and decorations (see [Decorations](Decorations#unequipped-armor-ground-shelves-carried)). Toggling re-prints all maps immediately. |
 | Work for a colour or texture change | `appearanceChangeWorkAmount` | `200` | Flat work for any colour/mask/base-texture change, charged once per item |
 | Minimum work for any change | `minimumWorkAmount` | `200` | Floor for any visit to the station that changed anything |
 
