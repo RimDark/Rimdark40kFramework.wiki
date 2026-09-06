@@ -44,6 +44,14 @@ destroyed plant into a burnt stump. If you want your own "warp-touched fire" eff
 like this but with a different `DamageDef`, subclass `DamageWorker_WarpFlame` rather than reusing
 the def directly (`BEWH_WarpFlame` is a specific def referenced by name from `Core40kDefOf`).
 
+### Forcing the hit location
+
+Neither of the workers above needs it, but if all you want from a custom `DamageDef` is "always
+hits the jaw" / "only hits legs", don't write a `DamageWorker` with a `ChooseHitPart` override —
+put `DefModExtension_TargetBodyParts` on the `DamageDef` (or the weapon) and keep whatever
+`workerClass` you already have. See
+[DefModExtension Reference](DefModExtension-Reference#defmodextension_targetbodyparts).
+
 ## Implant recipes
 
 ### `Recipe_InstallImplantRequiringGene` / `Recipe_InstallImplantRequiringHediff`

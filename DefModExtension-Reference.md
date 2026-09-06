@@ -29,6 +29,43 @@ the weapon dealing damage carries this extension, re-rolls the hit location onto
 the given chance (unless it already landed there) — the mechanism behind "this weapon can
 behead."
 
+### `DefModExtension_TargetBodyParts`
+
+Works on a **`DamageDef`** or on a weapon `ThingDef` (the `DamageDef`'s extension wins if both are
+present).
+
+```xml
+<li Class="Core40k.DefModExtension_TargetBodyParts">
+  <bodyParts>                 <!-- BodyPartDefs, optional -->
+    <li>Jaw</li>
+  </bodyParts>
+  <bodyPartGroups>            <!-- BodyPartGroupDefs, optional -->
+    <li>Legs</li>
+  </bodyPartGroups>
+  <chance>1</chance>          <!-- 0-1, default 1 -->
+  <weightByCoverage>false</weightByCoverage>
+</li>
+```
+
+Prefixes `Thing.TakeDamage`: when a pawn takes damage whose `DamageDef` (or weapon) carries this
+extension, the hit location is forced onto one of the pawn's not-missing parts that matches any
+listed `bodyParts` entry or belongs to any listed `bodyPartGroups` entry. If several parts match
+(both hands, both legs, …) one is picked at random — uniformly, or by part coverage when
+`weightByCoverage` is `true`. `chance` rolls once per hit; on a miss the hit lands wherever it
+normally would.
+
+Because it sets `DamageInfo.HitPart` *before* the damage worker runs, every injury worker skips its
+own `ChooseHitPart` and honours it: vanilla Blunt/Cut/Stab/Bite/Scratch/Flame/Frostbite/…, your own
+`DamageWorker_AddInjury` subclasses, and damage from any source (projectiles, melee, abilities,
+explosions). Nothing else changes — armor, helmet coverage, headshots and damage propagation all
+run afterwards on the forced part. Damage that already has a hit part set (surgery failures, other
+mods) is left alone, and if none of the configured parts exist on the target (a mechanoid with no
+jaw, a pawn whose legs are gone) nothing is forced and the worker picks a part as normal, so the
+same def is safe against any race.
+
+Use this instead of overriding `ChooseHitPart` on a custom `DamageWorker` — it needs no code and
+works with whichever `workerClass` the `DamageDef` already has.
+
 ## On an apparel (`ThingDef.modExtensions`)
 
 ### `DefModExtension_ExclusiveApparel`
