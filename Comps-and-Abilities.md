@@ -62,6 +62,32 @@ named `...GeneTraitOrHediff` but currently only implements the gene check).
 </li>
 ```
 
+### `CompAbilityEffect_RequireRank` (`CompProperties_AbilityRequireRank`)
+
+Gates an ability on the **caster's** current ranks (see [Rank System](Rank-System#gating-abilities-on-ranks)).
+The gizmo is shown but disabled with a "Requires rank: …" reason while the caster does not qualify,
+and `Valid` also fails so the cast cannot be started any other way. The check is live — a pawn who
+loses the rank (e.g. via `CompAbilityEffect_ResetRanks`) loses access on the spot, which makes this
+the right gate for abilities granted by equipment rather than by the rank itself.
+
+Both lists are optional and can be combined: the caster must hold **every** rank in
+`requiredRanksAll` and **at least one** rank in `requiredRanksOneAmong`. A pawn without a
+`CompRankInfo` only passes when both lists are empty.
+
+```xml
+<li Class="Core40k.CompProperties_AbilityRequireRank">
+  <requiredRanksOneAmong>
+    <li>BEWH_AstartesRankJudiciar</li>
+    <li>BEWH_AstartesRankChaplain</li>
+  </requiredRanksOneAmong>
+  <!-- <requiredRanksAll> ... </requiredRanksAll> -->
+</li>
+```
+
+The check itself is exposed as `CompAbilityEffect_RequireRank.MeetsRequirement(Pawn, CompProperties_AbilityRequireRank)`
+for reuse from C#. The reason string is the keyed
+`BEWH.Framework.Comp.CasterMissingRequiredRank` (`{0}` = the rank labels).
+
 ### `CompAbilityEffect_ResetRanks` (`CompProperties_ResetRanks`)
 
 Calls `CompRankInfo.ResetRanks` on the target (see

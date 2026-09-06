@@ -191,3 +191,12 @@ passed `null`, every rank the pawn holds) and re-arms that category's eligibilit
 flags so the pawn can be told about them again as they re-earn them. This is exposed to XML as an
 ability effect — see `CompAbilityEffect_ResetRanks` in
 [Comps and Abilities](Comps-and-Abilities#ability-effects).
+
+## Gating abilities on ranks
+
+An `AbilityDef` from any mod can require that its caster currently holds certain ranks by adding
+`Core40k.CompProperties_AbilityRequireRank` to its `<comps>` — `requiredRanksAll` (every one) and/or
+`requiredRanksOneAmong` (at least one). The gizmo stays visible but disabled with the missing rank
+named, and the requirement is re-evaluated every time, so stripping the rank revokes the ability
+immediately. Details and XML in
+[Comps and Abilities](Comps-and-Abilities#compabilityeffect_requirerank-compproperties_abilityrequirerank).
