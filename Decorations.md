@@ -31,6 +31,7 @@ which carries the fields common to every decoration:
 | `useParentColourAsDefault` | `bool` | Default to the item's own `CompMultiColor` colours instead of white |
 | `hasParentColourPaletteOption` | `bool` | Offers "match parent colour" as a picker option |
 | `flipable` | `bool` | Can be mirrored; a second click on an already-attached flipable decoration flips it instead of removing it |
+| `showInDecorationTab` | `bool` | Default `true`. Set `false` for a decoration placed and removed by a tab of its own (a module's shoulder icon tab, say): the Decoration and Upgrades tabs neither list it nor touch it with Remove all or presets, while rendering, work, cost, requirements and stats are unaffected |
 | `defaultMask` | `MaskDef` | Mask applied by default |
 | `availablePresets` | `List<DecorationColourPresetDef>` | Named colour presets specific to this decoration |
 | `isIncompatibleWithBaseTexture` | `bool` | Removed automatically when the item has no alternate base form selected (see [Alternate base textures](Customization-Framework#alternate-base-textures)) |
