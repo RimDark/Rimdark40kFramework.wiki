@@ -3,8 +3,8 @@
 **RimDark 40k - Framework** (`Phonicmas.RimDark.FrameworkCore`) is the shared code and systems
 layer for the RimDark 40k mod family. It does not add any content on its own — no pawns,
 weapons, or factions. It exists so that RimDark 40k, RimDark 40k - Abhuman, and any other add-on
-mod can share one implementation of ranks, apparel/weapon customization, ammo switching,
-voidfaring bonuses, and a large set of small reusable `DefModExtension`s and comps, instead of
+mod can share one implementation of ranks, apparel/weapon customization, gene customization, ammo
+switching, persistent quests, voidfaring bonuses, and a large set of small reusable `DefModExtension`s and comps, instead of
 each add-on reinventing them.
 
 This documentation describes what the framework provides and how a submod (or a standalone mod
@@ -24,6 +24,8 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
 | [Changeable Ammo](Changeable-Ammo) | `Comp_AmmoChanger` — swappable firing modes/ammo with their own stats |
 | [Voidfaring System](Voidfaring-System) | Gravship/ship crew stats (Odyssey gravships and Save Our Ship 2) |
 | [Gene System](Gene-System) | The framework's reusable `Gene` classes |
+| [Gene Customization](Gene-Customization) | Genes as customizable slots: `GeneVariantDef` variants with their own look, stats, colours and costs, set bonuses, and the customization dialog |
+| [Persistent Quests](Persistent-Quests) | A storyteller comp that keeps offering a quest incident until it is resolved, with per-save tracking |
 | [Comps and Abilities](Comps-and-Abilities) | Reusable `ThingComp`, `CompAbilityEffect`, and `HediffComp` classes |
 | [DefModExtension Reference](DefModExtension-Reference) | The smaller, single-purpose `DefModExtension`s not covered on another page |
 | [Damage and Recipes](Damage-and-Recipes) | Custom `DamageWorker`s and surgery `Recipe` classes |
@@ -48,6 +50,11 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
   looks, and fit into a slot budget set per ThingDef.
 - **A changeable-ammo system** — a gizmo that swaps a weapon's projectile/firing mode, with each
   mode able to override burst count, range, warmup time, and any other weapon stat.
+- **Gene customization** — any gene can be marked as a slot the player fills with a variant: a
+  different graphic (with the multi-colour system), a different stat block, ability and hediff
+  grants, requirements, optional costs, and set bonuses for matching pieces, all from one dialog.
+- **Persistent quests** — a storyteller comp for one-time story quests that are re-offered until
+  they succeed (or a mod marks them done), gated by tech level, research and biome.
 - **Voidfaring bonuses** — pawn stats that boost Odyssey gravships and (optionally) Save Our
   Ship 2 vessels based on the best crew member aboard.
 - **A grab-bag of small, generic `DefModExtension`s and comps** used throughout RimDark 40k content

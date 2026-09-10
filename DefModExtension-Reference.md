@@ -160,6 +160,19 @@ penalty, since it applies to anyone without the gene.
 
 See [Gene System](Gene-System#gene_disabledby) — pairs with `Gene_DisabledBy`.
 
+### `DefModExtension_CustomizableGene`
+
+```xml
+<li Class="Core40k.DefModExtension_CustomizableGene">
+  <category>BEWH_GeneSlot_Head</category>
+  <slotLabel>horns</slotLabel>
+  <allowNone>true</allowNone>
+  <!-- mustHaveRank / mustHaveGene / mustHaveTrait / mustHaveHediff / mustHaveResearch -->
+</li>
+```
+Marks the gene as a customization slot that `GeneVariantDef`s can fill. See
+[Gene Customization](Gene-Customization#marking-a-gene-as-a-slot).
+
 ## On a recipe (`RecipeDef.modExtensions`)
 
 ### `DefModExtension_RequiresGene` / `DefModExtension_RequiresHediff`

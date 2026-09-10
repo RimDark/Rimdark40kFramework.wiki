@@ -13,6 +13,8 @@
 * [Changeable Ammo](Changeable-Ammo)
 * [Voidfaring System](Voidfaring-System)
 * [Gene System](Gene-System)
+* [Gene Customization](Gene-Customization)
+* [Persistent Quests](Persistent-Quests)
 * [Comps and Abilities](Comps-and-Abilities)
 * [DefModExtension Reference](DefModExtension-Reference)
 * [Damage and Recipes](Damage-and-Recipes)

@@ -2,7 +2,8 @@
 
 Four reusable `Gene` classes for XenotypeDef/GeneDef-driven random or conditional effects. Each
 pairs with a `DefModExtension` that supplies its configuration, so the gene class itself never
-needs subclassing per use.
+needs subclassing per use. Making a gene a player-customizable slot is a separate system — see
+[Gene Customization](Gene-Customization).
 
 ## `Gene_AddRandomGeneAndOrTraitByWeight`
 
