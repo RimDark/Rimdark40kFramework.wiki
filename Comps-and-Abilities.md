@@ -152,6 +152,27 @@ while selected.
 </comps>
 ```
 
+### `Comp_ConversionField` (`CompProperties_ConversionField`)
+
+A `CompShield` subclass for apparel that should be able to carry a shield field without always
+having one. The field is dormant while the item's `EnergyShieldEnergyMax` is `0` — no absorption, no
+bubble, no gizmo — and switches on as soon as something raises that stat, typically a fitted
+decoration's `statOffsets`. The source has to be the item itself: either a positive
+`EnergyShieldEnergyMax` in the ThingDef's own `statBases`, or a positive offset on a decoration
+fitted to it — the stat has no `defaultBaseValue`, so the comp does not treat an unset stat as a
+field. `blocksRangedWeapons` defaults to `false`, so the wearer shoots out of it.
+Everything else (energy loss per damage, reset delay, break effects, the status gizmo) is vanilla
+`CompProperties_Shield`.
+
+```xml
+<comps>
+  <li Class="Core40k.CompProperties_ConversionField">
+    <startingTicksToReset>3200</startingTicksToReset>
+    <energyLossPerDamage>0.033</energyLossPerDamage>
+  </li>
+</comps>
+```
+
 ### `Comp_DeteriorateOutsideBuilding` (`CompProperties_DeteriorateOutsideBuilding`)
 
 Marks an item as deteriorating unless it's stored inside one of `antiDeteriorateContainers` (and,
@@ -219,6 +240,13 @@ Ends the pawn's current mental state when this hediff is removed — optionally 
 specific `MentalStateDef` (`specificMentalState`); leave unset to clear whatever mental state the
 pawn happens to be in.
 
+### `HediffComp_AutoInjector` (`HediffCompProperties_AutoInjector`)
+
+Applies `hediffToApply` the first time the carrier is downed (`triggerOnDowned`) or passes
+`triggerOnBloodLoss` severity, then waits `rearmDelayTicks` before it can fire again. Set
+`triggerOnBloodLoss` negative to trigger on downing alone. `triggeredMessage` is an optional
+translation key, sent for player pawns only.
+
 ## Map-wide hediff ability
 
 `Ability_MapWideHediff` (a `VEF.Abilities.Ability` subclass, so it's used as an
@@ -238,3 +266,35 @@ qualifying pawn on the caster's map on cast.
 
 The hediff's duration (if it has a `HediffComp_Disappears`) is set from the ability def's own
 `durationTime`.
+
+## Charged abilities
+
+`Ability_ShootProjectileWithCharges` (a `VEF.Abilities.Ability_ShootProjectile` subclass, used as
+the `<abilityClass>` of a VEF ability def) turns a single-shot ability into one that holds several
+casts at once. Instead of going on cooldown after every cast, the ability spends one charge per
+cast and regains one charge per cooldown length; it reads as ready for as long as any charge is
+left, and as recharging once the last one is spent.
+
+```xml
+<VEF.Abilities.AbilityDef>
+  <defName>BEWH_Ability_SomeChargedShot</defName>
+  <abilityClass>Core40k.Ability_ShootProjectileWithCharges</abilityClass>
+  <!-- projectile, targeting, cooldown etc. as on any VEF Ability_ShootProjectile -->
+  <modExtensions>
+    <li Class="Core40k.DefModExtension_AbilityCharges">
+      <maxCharges>3</maxCharges>
+    </li>
+  </modExtensions>
+</VEF.Abilities.AbilityDef>
+```
+
+- `maxCharges` defaults to `1`, and without the extension the ability behaves exactly like the
+  plain VEF one — so the class is safe to use on an ability that does not (yet) grant charges.
+- One charge is refilled every `GetCooldownForPawn()` ticks, i.e. the ability's own cooldown for
+  that pawn, so anything that shortens the cooldown also shortens the recharge.
+- The recharge timer starts on the first cast and keeps running until the pawn is back at full
+  charges; time spent at full charges is not banked.
+- While `maxCharges` is above 1, the ability's description gains a
+  `Charges: {0} / {1}` line (keyed `BEWH.Framework.Ability.Charges`).
+- Charge count and the next-charge tick are saved per ability instance; an ability that existed
+  before the extension was added loads at full charges.

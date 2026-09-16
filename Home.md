@@ -3,7 +3,7 @@
 **RimDark 40k - Framework** (`Phonicmas.RimDark.FrameworkCore`) is the shared code and systems
 layer for the RimDark 40k mod family. It does not add any content on its own — no pawns,
 weapons, or factions. It exists so that RimDark 40k, RimDark 40k - Abhuman, and any other add-on
-mod can share one implementation of ranks, apparel/weapon customization, gene customization, ammo
+mod can share one implementation of ranks, devotion, apparel/weapon customization, gene customization, ammo
 switching, persistent quests, voidfaring bonuses, and a large set of small reusable `DefModExtension`s and comps, instead of
 each add-on reinventing them.
 
@@ -21,6 +21,7 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
 | [Decorations](Decorations) | Attachable armor & weapon decorations, including decorations that grant melee tools/verbs |
 | [Upgrades and Work](Upgrades-and-Work) | What makes a decoration an upgrade, internal upgrades and slots, per-item material costs, and the work a pawn does at the station |
 | [Rank System](Rank-System) | `RankDef`/`RankCategoryDef`, requirements, colony limits, pawnkind pre-unlocked ranks, eligibility notifications |
+| [Devotion System](Devotion-System) | Faiths, creeds and tiers — per-pawn standing with irreversible floors, faith/creed opinions, colony standing, consequence tracks |
 | [Changeable Ammo](Changeable-Ammo) | `Comp_AmmoChanger` — swappable firing modes/ammo with their own stats |
 | [Voidfaring System](Voidfaring-System) | Gravship/ship crew stats (Odyssey gravships and Save Our Ship 2) |
 | [Gene System](Gene-System) | The framework's reusable `Gene` classes |
@@ -53,6 +54,10 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
 - **Gene customization** — any gene can be marked as a slot the player fills with a variant: a
   different graphic (with the multi-colour system), a different stat block, ability and hediff
   grants, requirements, optional costs, and set bonuses for matching pieces, all from one dialog.
+- **A devotion system** — faiths grouping creeds, each with a tier ladder of hediff/stat/ability/trait
+  payloads reached by accruing standing; irreversible tiers, shared budgets with bleed between creeds,
+  faith-level opinions that creeds can override, colony-wide standing and consequence meters that fire
+  incidents. Ships no content of its own.
 - **Persistent quests** — a storyteller comp for one-time story quests that are re-offered until
   they succeed (or a mod marks them done), gated by tech level, research and biome.
 - **Voidfaring bonuses** — pawn stats that boost Odyssey gravships and (optionally) Save Our
@@ -68,4 +73,4 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
   framework uses VEF's ability system (`VEF.Abilities`) for several of its gene/rank/decoration
   ability grants.
 - Loads after `Ludeon.RimWorld`, `brrainz.harmony`, `OskarPotocki.VanillaFactionsExpanded.Core`,
-  and `SmashPhil.VehicleFramework`.
+  and `SmashPhil.VehicleFramework`.

@@ -36,8 +36,10 @@ which carries the fields common to every decoration:
 | `availablePresets` | `List<DecorationColourPresetDef>` | Named colour presets specific to this decoration |
 | `isIncompatibleWithBaseTexture` | `bool` | Removed automatically when the item has no alternate base form selected (see [Alternate base textures](Customization-Framework#alternate-base-textures)) |
 | `incompatibleDecorations` | `List<DecorationDef>` | Mutually exclusive with these other decorations |
-| `mustHaveRank` / `mustHaveGene` / `mustHaveTrait` / `mustHaveHediff` | requirement lists | Gate the decoration to pawns meeting them — enforced by `HasRequirements(pawn, out lockedReason)`, shown greyed-out with a tooltip reason otherwise |
-| `statOffsets` / `statFactors` | `List<StatModifier>` | Applied to the wearer/weapon while attached (see below) |
+| `mustHaveRank` / `mustHaveGene` / `mustHaveTrait` / `mustHaveHediff` | requirement lists | Gate the decoration to pawns meeting them — enforced by `HasRequirements(pawn, out lockedReason)`, shown greyed-out with a tooltip reason otherwise. All entries in a list must be met |
+| `mustHaveGeneOneAmong` | `List<GeneDef>` | Gate on having **any one** of these genes, for tiered or mutually exclusive gene sets |
+| `statOffsets` / `statFactors` | `List<StatModifier>` | Applied to the **item's own** stats (armour ratings, insulation, mass, slot count) while attached (see below) |
+| `pawnStatOffsets` / `pawnStatFactors` | `List<StatModifier>` | Applied to the **wearer/holder's** stats while the item is equipped (see below) |
 | `givesAbilities` / `givesVFEAbilities` | ability lists | Granted while the item is equipped, removed when it is unequipped or the decoration is detached |
 | `cost` | `List<ThingDefCountClass>` | One-off materials to unlock this decoration on an individual item — see [Upgrades and Work](Upgrades-and-Work#cost-and-per-item-unlocks) |
 | `workAmount` / `removalWorkFactor` | `float` | Work to fit (default `100`) and to remove (default `× 0.5`) |
@@ -63,14 +65,23 @@ hard restriction enforced in code — these are just the categories the framewor
 Every attached decoration's `statOffsets`/`statFactors` are summed/multiplied together by the
 owning comp (`CompDecorativeBase.GetStatOffset`/`GetStatFactor`, cached and invalidated on
 change) and surface on the item's info card under **Decoration Offsets** / **Decoration Factors**
-(`Core40kDefOf.BEWH_DecorationOffsets`/`BEWH_DecorationFactors`). Requirements
+(`Core40kDefOf.BEWH_DecorationOffsets`/`BEWH_DecorationFactors`).
+
+Those two lists only reach the **item's** stats: vanilla sums a thing's own comps into that thing's
+stats, and `StatWorker.StatOffsetFromGear` does not consult worn apparel's comps. Anything meant for
+the **wearer** goes in `pawnStatOffsets`/`pawnStatFactors`, which
+`GetValueUnfinalizedFromVariousFactorPatch` applies as `(value + offsets) * factors` whenever a stat
+is resolved for a pawn (`CompGraphicParent.GetPawnStatOffset`/`GetPawnStatFactor`, cached the same
+way). Keep them apart: a stat that exists on both the armour and the pawn — `ArmorRating_Sharp`, for
+instance — would otherwise count twice. Note a factor cannot lift a stat whose base is `0`
+(`TerrorSource`, `ToxicResistance`, most resistances); those need an offset. Requirements
 (`mustHaveRank`/`mustHaveGene`/`mustHaveTrait`/`mustHaveHediff`) are re-checked whenever the item
 is equipped (`RemoveInvalidDecorations`), so a decoration a pawn no longer qualifies for is
 stripped automatically rather than left silently attached. A decoration stripped that way costs no
 work, and its unlock is kept — refitting it once the pawn qualifies again is free.
 
-A decoration that carries `statOffsets`, `statFactors` or ability grants is automatically classed as
-an **upgrade** and moves to the Upgrades tab; see
+A decoration that carries `statOffsets`, `statFactors`, `pawnStatOffsets`, `pawnStatFactors` or
+ability grants is automatically classed as an **upgrade** and moves to the Upgrades tab; see
 [Upgrades and Work](Upgrades-and-Work#what-counts-as-an-upgrade).
 
 ## Armor decorations

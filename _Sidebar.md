@@ -10,6 +10,7 @@
 
 **Systems**
 * [Rank System](Rank-System)
+* [Devotion System](Devotion-System)
 * [Changeable Ammo](Changeable-Ammo)
 * [Voidfaring System](Voidfaring-System)
 * [Gene System](Gene-System)
