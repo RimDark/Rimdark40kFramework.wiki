@@ -4,7 +4,7 @@ A **persistent quest** is a quest incident the storyteller keeps offering until 
 resolved it: a one-time story beat that should not be lost to a declined letter or a failed
 attempt, and should not be offered twice once done. The framework provides the storyteller comp,
 the per-save state and the debug tools; a submod supplies the `IncidentDef` / `QuestScriptDef`
-and registers the comp on the storytellers it wants.
+and registers the quest with a `PersistentQuestDef`, or adds the comp to the storytellers it wants.
 
 | Piece | Type | Role |
 |---|---|---|
@@ -15,7 +15,24 @@ and registers the comp on the storytellers it wants.
 
 ## Registering a quest
 
-Add the comp to every storyteller that should offer it — usually a patch over all `StorytellerDef`s:
+The simplest way is a `PersistentQuestDef`. At startup the framework adds its comp to every
+`StorytellerDef` that does not already carry one for the same incident, so custom storytellers
+are covered and no patch is needed:
+
+```xml
+<Core40k.PersistentQuestDef>
+  <defName>BEWH_Quest_LostBrotherhood</defName>
+  <quest>
+    <incident>BEWH_Quest_LostBrotherhood</incident>
+    <minDaysPassed>30</minDaysPassed>
+    <retryDelayDaysRange>25~40</retryDelayDaysRange>
+    <completionMode>QuestSuccess</completionMode>
+  </quest>
+</Core40k.PersistentQuestDef>
+```
+
+`quest` takes the same fields as the comp below. To offer a quest only on chosen storytellers,
+add the comp to them directly instead — usually with a patch:
 
 ```xml
 <Operation Class="PatchOperationAdd">
