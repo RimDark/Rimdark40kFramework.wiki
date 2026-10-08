@@ -258,6 +258,9 @@ The dialog's set panel lists every set that any of the pawn's slots can contribu
 piece count, each tier as a chip (lit when active) and the tier's rewards in the tooltip; the
 variant tooltip lists the sets it belongs to.
 
+The same tier fields drive [apparel set bonuses](Apparel-Set-Bonuses), for sets of worn apparel
+instead of gene variants.
+
 ## Grants and reconciliation
 
 Abilities (vanilla and VEF) and hediffs from variants and tiers are added and removed by one

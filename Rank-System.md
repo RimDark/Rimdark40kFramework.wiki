@@ -17,7 +17,7 @@ Marine's chapter rank ladder, but is entirely generic — any pawn can carry it.
 
 `CompRankInfo` (`ThingComp`) is the runtime state: which `RankDef`s a pawn holds, how many days
 they've held each, and which limited-rank slots they occupy. The same comp also carries the pawn's
-[devotion](Devotion-System) state, so that system needs no second comp; in code that runs often,
+[devotion](Devotion-System) state and [apparel set bonuses](Apparel-Set-Bonuses), so those systems need no second comp; in code that runs often,
 prefer `Core40kPawnData.Of(pawn)` over `pawn.GetComp<CompRankInfo>()` — it caches the lookup per pawn.
 The rank tab (`ITab_RankSystem`,
 translation key `BEWH.Framework.RankSystem.RankTab`) only appears for pawns carrying this comp

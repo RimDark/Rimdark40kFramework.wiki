@@ -15,6 +15,8 @@
 * [Voidfaring System](Voidfaring-System)
 * [Gene System](Gene-System)
 * [Gene Customization](Gene-Customization)
+* [Shields](Shields)
+* [Apparel Set Bonuses](Apparel-Set-Bonuses)
 * [Persistent Quests](Persistent-Quests)
 * [Comps and Abilities](Comps-and-Abilities)
 * [DefModExtension Reference](DefModExtension-Reference)

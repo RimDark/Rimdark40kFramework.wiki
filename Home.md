@@ -4,7 +4,7 @@
 layer for the RimDark 40k mod family. It does not add any content on its own — no pawns,
 weapons, or factions. It exists so that RimDark 40k, RimDark 40k - Abhuman, and any other add-on
 mod can share one implementation of ranks, devotion, apparel/weapon customization, gene customization, ammo
-switching, persistent quests, voidfaring bonuses, and a large set of small reusable `DefModExtension`s and comps, instead of
+switching, shields, apparel set bonuses, persistent quests, voidfaring bonuses, and a large set of small reusable `DefModExtension`s and comps, instead of
 each add-on reinventing them.
 
 This documentation describes what the framework provides and how a submod (or a standalone mod
@@ -26,6 +26,8 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
 | [Voidfaring System](Voidfaring-System) | Gravship/ship crew stats (Odyssey gravships and Save Our Ship 2) |
 | [Gene System](Gene-System) | The framework's reusable `Gene` classes |
 | [Gene Customization](Gene-Customization) | Genes as customizable slots: `GeneVariantDef` variants with their own look, stats, colours and costs, set bonuses, and the customization dialog |
+| [Shields](Shields) | Physical shields worn on their own apparel layer: directional block chance and damage reduction, the shield proficiency stat |
+| [Apparel Set Bonuses](Apparel-Set-Bonuses) | `ApparelSetDef` — tiered stats, hediffs and abilities for wearing enough pieces of a set |
 | [Persistent Quests](Persistent-Quests) | A storyteller comp that keeps offering a quest incident until it is resolved, with per-save tracking |
 | [Comps and Abilities](Comps-and-Abilities) | Reusable `ThingComp`, `CompAbilityEffect`, and `HediffComp` classes |
 | [DefModExtension Reference](DefModExtension-Reference) | The smaller, single-purpose `DefModExtension`s not covered on another page |
@@ -58,6 +60,11 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
   payloads reached by accruing standing; irreversible tiers, shared budgets with bleed between creeds,
   faith-level opinions that creeds can override, colony-wide standing and consequence meters that fire
   incidents. Ships no content of its own.
+- **Physical shields** — apparel on its own layer that lets a pawn carry a shield alongside any
+  weapon, with block chance and damage reduction set separately for the front, sides and back, and
+  a shield proficiency stat driven by Melee skill.
+- **Apparel set bonuses** — tiered stat, hediff and ability rewards for wearing enough pieces of a
+  named set of apparel.
 - **Persistent quests** — a storyteller comp for one-time story quests that are re-offered until
   they succeed (or a mod marks them done), gated by tech level, research and biome.
 - **Voidfaring bonuses** — pawn stats that boost Odyssey gravships and (optionally) Save Our
