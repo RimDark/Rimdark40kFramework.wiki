@@ -66,6 +66,23 @@ same def is safe against any race.
 Use this instead of overriding `ChooseHitPart` on a custom `DamageWorker` — it needs no code and
 works with whichever `workerClass` the `DamageDef` already has.
 
+### `DefModExtension_HybridWeapon`
+
+Read from the wielder's primary equipment, not `DamageInfo.Weapon`.
+
+```xml
+<li Class="Core40k.DefModExtension_HybridWeapon">
+  <meleeOrderedTargetWhenAdjacent>true</meleeOrderedTargetWhenAdjacent>
+  <meleeAdjacentThreatsFirst>true</meleeAdjacentThreatsFirst>
+</li>
+```
+For a ranged weapon that also has strong `tools`. Vanilla already melees adjacent enemies with a
+gun's tools while a pawn stands in combat; this extension extends that to explicit attack orders.
+Prefixes `Pawn.TryStartAttack`: if an active hostile pawn is adjacent (`meleeAdjacentThreatsFirst`,
+preferring the ordered target) or the ordered target is within melee reach
+(`meleeOrderedTargetWhenAdjacent`), the pawn swings with its melee verbs instead of shooting. The
+order is kept and shooting resumes once nothing is in reach. The `tools` are the melee stats.
+
 ## On an apparel (`ThingDef.modExtensions`)
 
 ### `DefModExtension_ExclusiveApparel`
