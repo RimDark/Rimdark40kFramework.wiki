@@ -11,6 +11,7 @@ settings window (`Core40kMod` / `CoreMod`, under **Mod Options → RimDark 40k -
 | Confirm rank unlock | `confirmRankUnlock` | `false` | Adds a confirmation dialog before manually unlocking a rank from the rank tab |
 | Notify on rank eligibility | `notifyOnRankEligibility` | `true` | Toggles the [rank eligibility messages](Rank-System#eligibility-notifications) |
 | Notify on gene variant availability | `notifyOnGeneVariantAvailability` | `true` | Toggles the [gene variant availability messages](Gene-Customization#notifications) |
+| Always show worn shields | `alwaysShowShields` | `false` | When off, worn [shields](Shields#rendering) are only drawn while the wearer is drafted, fighting or was recently attacked |
 
 ## Customization tab (`ModSettingTab_CoreCustomization`)
 

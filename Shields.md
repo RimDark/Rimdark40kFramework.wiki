@@ -259,6 +259,11 @@ Give the shield its own render node with `Core40k.PawnRenderNodeWorker_Shield` a
 
 - It's drawn on all four rotations and follows the same visibility rules as the framework's
   backpacks (hidden in beds that hide the body, and so on).
+- Outside combat the shield isn't drawn, unless the **Always show worn shields**
+  [mod setting](Mod-Settings#main-tab-modsettingtab_coremain) is on. It's drawn while the wearer is
+  drafted, attacking in melee or attacking a target, whenever vanilla would draw their weapon
+  openly (raiders on an assault, for example), and for 10 seconds (600 ticks) after they are hit by
+  anything the shield checks. This is only about drawing: a hidden shield still blocks.
 - With `hideWhenInactive` it is also hidden while the wearer is downed or asleep.
 - Layers and offsets per rotation go in `drawData`. In the example the shield is in front of the
   body facing south and west, and behind it facing north and east. Vanilla mirrors east and west
@@ -285,15 +290,15 @@ shield has `CompProperties_MultiColor` and its render node has a `texPath`.
 
 ## Save compatibility
 
-Additive. The comp saves one value (the tick of the last block). Adding a shield comp to a def
+Additive. The comp saves one value (the tick of the last block). The "recently attacked" timer for combat visibility isn't saved, so after loading a save the shield of a pawn out of combat starts hidden. Adding a shield comp to a def
 that's already in a save is safe, and removing the content just removes the shields.
 
 ## Code reference
 
 | Type | Role |
 |---|---|
-| `CompProperties_PhysicalShield` / `Comp_PhysicalShield` | The shield's settings, cooldown, block effects, info card entries, debug overlay |
-| `ShieldUtils` | Finding the worn shield, active/ready checks, attack direction, block chance, `TryApplyShield` |
+| `CompProperties_PhysicalShield` / `Comp_PhysicalShield` | The shield's settings, cooldown, block effects, combat visibility, info card entries, debug overlay |
+| `ShieldUtils` | Finding the worn shield, active/ready checks, attack direction, block chance, `TryApplyShield`, `ShouldShowShield` |
 | `HarmonyPatch_ShieldPreApplyDamage` | Postfix on `Pawn.PreApplyDamage` that calls `ShieldUtils.TryApplyShield` |
 | `StatPart_ShieldProficiency` | The worn-shield line in the proficiency explanation (doesn't change the value) |
 | `StatWorker_Shields` | Keeps the Shield stat category to pawns |

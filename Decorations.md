@@ -41,6 +41,7 @@ which carries the fields common to every decoration:
 | `statOffsets` / `statFactors` | `List<StatModifier>` | Applied to the **item's own** stats (armour ratings, insulation, mass, slot count) while attached (see below) |
 | `pawnStatOffsets` / `pawnStatFactors` | `List<StatModifier>` | Applied to the **wearer/holder's** stats while the item is equipped (see below) |
 | `givesAbilities` / `givesVFEAbilities` | ability lists | Granted while the item is equipped, removed when it is unequipped or the decoration is detached |
+| `extraApparelLayers` | `List<ApparelLayerDef>` | Apparel only. Layers the item also occupies while this decoration is fitted, so it can't be worn with apparel on those layers. See [Extra apparel layers](#extra-apparel-layers) |
 | `cost` | `List<ThingDefCountClass>` | One-off materials to unlock this decoration on an individual item — see [Upgrades and Work](Upgrades-and-Work#cost-and-per-item-unlocks) |
 | `workAmount` / `removalWorkFactor` | `float` | Work to fit (default `100`) and to remove (default `× 0.5`) |
 | `isUpgrade` | `bool?` | `null` auto-detects whether this belongs on the Upgrades tab; set explicitly to force it |
@@ -136,6 +137,56 @@ for the two most common armor decoration slots, and `Dialog_EditExtraDecorationP
 `ExtraDecorationPresetDef` / `DecorationPresetDef` for saving a set of attached decorations as a
 reusable named preset (also loadable from XML via `DefModExtension_PawnKindCustomization.extraDecorationPreset`,
 see [Customization Framework](Customization-Framework#applying-default-looks-per-pawnkindfaction)).
+
+### Extra apparel layers
+
+`extraApparelLayers` makes a decoration take up apparel layers the item doesn't have on its own. An
+armour decoration that claims the `BEWH_Shield` layer, for instance, stops a [shield](Shields) being
+worn with that armour while it's fitted (as long as the two cover overlapping body parts, see below).
+
+```xml
+<Core40k.ExtraDecorationDef>
+  <defName>BEWH_Deco_PowerArmor_HeavyGauntlets</defName>
+  <label>heavy gauntlets</label>
+  <appliesTo><li>BEWH_Apparel_PowerArmor</li></appliesTo>
+  <!-- ... -->
+  <extraApparelLayers>
+    <li>BEWH_Shield</li>
+  </extraApparelLayers>
+</Core40k.ExtraDecorationDef>
+```
+
+**How a conflict is decided.** Two pieces of apparel clash through extra layers when all of these
+are true:
+
+- They can be worn together by vanilla's own rules (they don't share a layer from their defs).
+- One piece's extra layers overlap the other's layers (def or extra).
+- Their body part groups interfere, by the same check vanilla uses (`GetInterferingBodyPartGroups`).
+
+Layers the item already has from its def are ignored, and the field does nothing on weapons. An
+item's extra layers are the union of every fitted decoration's `extraApparelLayers`, and are worked
+out from the fitted decorations each time they change, so nothing new is saved.
+
+**What happens in game.**
+
+| Situation | Result |
+|---|---|
+| A pawn puts on apparel that clashes with something worn | The new piece wins, as in vanilla. The worn piece is dropped (forbidden if the pawn is hostile to the player), moved to the inventory when the pawn isn't on a map, or destroyed if neither works |
+| A pawn is generated (raiders, starting pawns) | Clashing pieces are destroyed rather than dropped. A piece *without* extra layers never displaces one *with* them; it's the one removed instead |
+| A decoration with extra layers is fitted to worn apparel (at the station, applied instantly, or with `ForceAddDecoration`) | Worn pieces it now clashes with are taken off. A locked piece is never taken off: the item holding the extra layer comes off instead |
+| Picking a decoration in the Decoration/Upgrades tab | The tooltip lists in red what fitting it will take off. If that includes locked apparel, the decoration is blocked with "Would take off locked apparel" |
+| Outfit auto-equip (`JobGiver_OptimizeApparel`) | Scores the clash like a vanilla replacement: the displaced pieces' scores are subtracted, and a piece that would displace locked or forced apparel is never picked |
+| The "Wear" float menu | The vanilla "will replace" and locked-apparel warnings include clashes through extra layers |
+| Outfit stands | A stand won't take apparel that clashes with what it holds; adding one anyway drops the clashing piece next to the stand. Swapping with a stand takes off worn pieces that clash with the incoming ones and skips stand pieces that would clash with locked apparel |
+
+**Where it shows.** The decoration's tooltip has an "Also occupies apparel layer: …" line, and an
+item with any extra layers shows **Additional layers** in the Apparel section of its info card.
+
+**Cost.** Every patch exits straight away unless at least one loaded `DecorationDef` sets
+`extraApparelLayers`, so a modlist that doesn't use it pays nothing.
+
+`ConfigErrors` reports a null entry in the list (usually a misspelt layer defName). The logic is in
+`ApparelLayerConflictUtility`, the patches in `HarmonyPatch_ExtraApparelLayers.cs`.
 
 ### Unequipped armor (ground, shelves, carried)
 
