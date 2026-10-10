@@ -83,6 +83,49 @@ preferring the ordered target) or the ordered target is within melee reach
 (`meleeOrderedTargetWhenAdjacent`), the pawn swings with its melee verbs instead of shooting. The
 order is kept and shooting resumes once nothing is in reach. The `tools` are the melee stats.
 
+### `DefModExtension_StatDamageScaling`
+
+Works on a weapon `ThingDef` and/or a **`DamageDef`**. If both carry one, both apply (weapon first,
+then damage def).
+
+```xml
+<li Class="Core40k.DefModExtension_StatDamageScaling">
+  <scalings>
+    <li>
+      <stat>PsychicSensitivity</stat>
+      <source>Wielder</source>   <!-- Wielder (DamageInfo.Instigator) or Target (the thing hit) -->
+      <mode>Factor</mode>        <!-- Factor = multiplier, Offset = flat damage -->
+      <baseline>1</baseline>     <!-- linear form: Factor 1 + (stat - baseline) * perPoint, Offset (stat - baseline) * perPoint -->
+      <perPoint>0.25</perPoint>
+      <pawnsOnly>true</pawnsOnly> <!-- skip this entry when its source isn't a pawn (turrets, walls, ...) -->
+    </li>
+    <li>
+      <stat>ArmorRating_Sharp</stat>
+      <source>Target</source>
+      <pawnsOnly>false</pawnsOnly>
+      <curve>                    <!-- curve form: stat value -> multiplier (Factor) or flat damage (Offset) -->
+        <points>
+          <li>(0, 1)</li>
+          <li>(1, 1.5)</li>
+          <li>(2, 2)</li>
+        </points>
+      </curve>
+    </li>
+  </scalings>
+  <damageDefs>               <!-- optional: only scale hits of these damage types -->
+    <li>Cut</li>
+  </damageDefs>
+  <minFactor>0</minFactor>   <!-- final damage is clamped to [base * minFactor, base * maxFactor] -->
+  <maxFactor>10</maxFactor>
+</li>
+```
+Prefixes `Thing.TakeDamage` (before `DefModExtension_CriticalHit`, so crits multiply the scaled hit):
+each hit's damage becomes `(base + sum of Offsets) * product of Factors`, clamped, before armor.
+Works for melee, ranged and explosions; explosions read the target stat per thing hit. Wielder is
+`DamageInfo.Instigator`, so ranged weapons use the shooter. A weapon's info card gets a
+"Damage scaling" entry listing each scaling and, when equipped, the current wielder multiplier.
+Different from `Comp_ForceWeapon`, which adds a separate melee-only extra damage instance.
+
 ## On an apparel (`ThingDef.modExtensions`)
 
 ### `DefModExtension_ExclusiveApparel`
