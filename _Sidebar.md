@@ -17,6 +17,7 @@
 * [Gene Customization](Gene-Customization)
 * [Shields](Shields)
 * [Apparel Set Bonuses](Apparel-Set-Bonuses)
+* [Artifact Weapons](Artifact-Weapons)
 * [Persistent Quests](Persistent-Quests)
 * [Comps and Abilities](Comps-and-Abilities)
 * [DefModExtension Reference](DefModExtension-Reference)

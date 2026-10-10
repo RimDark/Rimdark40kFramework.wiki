@@ -1,10 +1,10 @@
 # Shields
 
 Physical shields: a slab of plasteel strapped to the arm, worn as apparel on its own layer so the
-pawn keeps their weapon. Whether a shield stops a hit depends on where the hit comes from (front,
-side or back), what it is (melee, ranged, explosive, how much it penetrates), and how good the
-wearer is with a shield (the `BEWH_ShieldProficiency` stat). A hit that isn't blocked can still be
-reduced, per zone.
+pawn keeps their weapon. Whether a shield stops a hit depends on what it is (melee or ranged, each
+with its own block chance, and how much it penetrates), where it comes from (front, side or back),
+and how good the wearer is with a shield (the `BEWH_ShieldProficiency` stat). A hit is either
+blocked completely or goes through untouched.
 
 These are not vanilla shield belts (`RimWorld.CompShield`). The two work together: a shield belt
 gets the hit first, and the physical shield only sees what got through.
@@ -70,10 +70,9 @@ The framework ships the layer, the stat and the comp. It ships no shields.
     </li>
     <li Class="Core40k.CompProperties_PhysicalShield">
       <frontArcDegrees>120</frontArcDegrees>
-      <frontBlockChance>0.45</frontBlockChance>
-      <frontDamageFactor>0.8</frontDamageFactor>
-      <sideBlockChance>0.20</sideBlockChance>
-      <meleeFactor>1.15</meleeFactor>
+      <meleeBlockChance>0.5</meleeBlockChance>
+      <rangedBlockChance>0.45</rangedBlockChance>
+      <sideBlockFactor>0.45</sideBlockFactor>
     </li>
   </comps>
   <modExtensions>
@@ -99,18 +98,22 @@ What matters:
 
 All on `CompProperties_PhysicalShield`.
 
+**Block chances**
+
+| Field | Default | Meaning |
+|---|---|---|
+| `meleeBlockChance` | `0.40` | Base chance to block a melee hit outright |
+| `rangedBlockChance` | `0.40` | Base chance to block a ranged hit outright. Explosions count as ranged |
+
 **Zones**
 
 | Field | Default | Meaning |
 |---|---|---|
 | `frontArcDegrees` | `90` | Width of the front zone, centred on the pawn's facing |
 | `backArcDegrees` | `90` | Width of the back zone, centred behind the pawn. The sides get whatever is left. `front + back` must be ≤ 360 |
-| `frontBlockChance` | `0.40` | Base chance to stop a hit from the front outright |
-| `sideBlockChance` | `0.15` | Same, from either side |
-| `backBlockChance` | `0` | Same, from behind |
-| `frontDamageFactor` | `1` | Damage multiplier for an *unblocked* hit from the front. `1` = no reduction, `0.6` = 40% less |
-| `sideDamageFactor` | `1` | Same, sides |
-| `backDamageFactor` | `1` | Same, back |
+| `frontBlockFactor` | `1` | Multiplier on either block chance for hits from the front |
+| `sideBlockFactor` | `0.4` | Same, from either side |
+| `backBlockFactor` | `0` | Same, from behind |
 | `shieldOnLeft` | `true` | Which arm holds the shield. The other side is the weapon-arm side |
 | `offSideFactor` | `1` | Scales side protection on the weapon-arm side. `1` = symmetric, `0.5` = half |
 
@@ -118,9 +121,7 @@ All on `CompProperties_PhysicalShield`.
 
 | Field | Default | Meaning |
 |---|---|---|
-| `meleeFactor` | `1` | Multiplier on block chance against melee |
-| `rangedFactor` | `1` | Multiplier on block chance against ranged attacks and explosions |
-| `blocksExplosions` | `false` | Explosions ignore the shield entirely (no block, no reduction) unless this is set |
+| `blocksExplosions` | `false` | Explosions ignore the shield entirely unless this is set |
 | `neverBlocks` | — | `DamageDef`s the shield ignores entirely |
 | `shieldArmorRating` | `0.4` | Armour penetration the shield shrugs off. Each point of penetration above this is subtracted from the block chance |
 | `maxBlockChance` | `0.9` | Hard cap on the final block chance |
@@ -130,7 +131,7 @@ All on `CompProperties_PhysicalShield`.
 | Field | Default | Meaning |
 |---|---|---|
 | `undraftedFactor` | `0.5` | Multiplier on block chance when the wearer isn't [ready](#when-a-shield-works) |
-| `blockCooldownTicks` | `20` | After a block, no further block rolls for this long. Damage reduction still applies |
+| `blockCooldownTicks` | `20` | After a block, no further block rolls for this long |
 | `requiresManipulation` | `true` | The shield is inactive if the wearer can't manipulate |
 | `hideWhenInactive` | `false` | Hide the worn graphic while the wearer is downed or asleep |
 
@@ -172,16 +173,16 @@ Where the attack comes from:
 An attacker in the same cell counts as the front.
 
 **Weapon-arm side.** With `shieldOnLeft` the right side is the weapon-arm side (and the other way
-round). On that side, block chance is multiplied by `offSideFactor` and the damage reduction is
-scaled to `1 − (1 − sideDamageFactor) × offSideFactor`. Front and back are unaffected.
+round). On that side, the block chance is also multiplied by `offSideFactor`. Front and back are
+unaffected.
 
 ## The block roll
 
 For each hit that reaches the shield:
 
 ```
-chance  = zone block chance            (× offSideFactor on the weapon-arm side)
-chance *= meleeFactor or rangedFactor  (explosions count as ranged)
+chance  = meleeBlockChance or rangedBlockChance   (explosions count as ranged)
+chance *= zone block factor                       (× offSideFactor on the weapon-arm side)
 chance *= wearer's shield proficiency
 chance *= undraftedFactor              (only if the wearer isn't ready)
 chance -= max(0, armour penetration − shieldArmorRating)
@@ -191,26 +192,29 @@ chance  = clamp(chance, 0, maxBlockChance)
 Proficiency multiplies, penetration subtracts afterwards, so a veteran still has a hard time
 against a plasma bolt. A zone with a block chance of 0 skips the roll.
 
-- **Blocked**: the hit is absorbed completely. The shield goes on cooldown, the wearer gains
-  `blockSkillXp` Melee XP, the shield loses hit points, and the deflect effect and "Blocked" mote
-  play.
-- **Not blocked** (or on cooldown): the damage is multiplied by the zone's damage factor, if it's
-  below 1. This happens **before armour**, so the reduced hit is then reduced again by armour as
-  usual.
+- **Blocked**: the hit is absorbed completely, like a shield belt absorbing a bullet: no damage,
+  and none of the hit's side effects (an EMP or stun hit doesn't stun). The shield goes on
+  cooldown, the wearer gains `blockSkillXp` Melee XP, the shield loses hit points, and the deflect
+  effect and "Blocked" mote play.
+- **Not blocked** (or on cooldown): the hit goes through untouched, and armour applies as usual.
 
 Worked example, the shield above, wearer with Melee 12 and healthy arms and eyes (proficiency
-106%), drafted, attacked from the front:
+106%), drafted:
 
-- Melee blow, penetration 0.15: `0.45 × 1.15 × 1.06 = 55%`.
-- Bullet, penetration 0.60: `0.45 × 1 × 1.06 − (0.60 − 0.40) = 28%`.
-- Either one, if not blocked: 20% less damage before armour.
+- Melee blow from the front, penetration 0.15: `0.50 × 1 × 1.06 = 53%`.
+- Bullet from the front, penetration 0.60: `0.45 × 1 × 1.06 − (0.60 − 0.40) = 28%`.
+- Melee blow from the side: `0.50 × 0.45 × 1.06 = 24%`.
 
 ### What the shield ignores
 
 The shield doesn't act at all on: hits a shield belt or other apparel already absorbed, damage that
 ignores armour, damage whose `DamageDef` sets `ignoreShields`, damage that doesn't count as
-external violence, roof collapses, explosions unless
-`blocksExplosions`, and anything listed in `neverBlocks`.
+external violence, roof collapses, damage with no attacker at all (an exploding battery, say),
+explosions unless `blocksExplosions`, and anything listed in `neverBlocks`.
+
+The shield blocks through vanilla's own apparel check, the same one shield belts use. Vanilla asks
+worn apparel in layer order and the Belt layer (300) comes before `BEWH_Shield` (310), so a shield
+belt always gets the hit first.
 
 ## When a shield works
 
@@ -228,8 +232,8 @@ Otherwise (a colonist going about their work) the chance is multiplied by `undra
 ## Shield proficiency
 
 `BEWH_ShieldProficiency` is a pawn stat, default 100%, range 0–300%, in its own **Shield** stat
-category (pawns only). It multiplies **block chance only**; zone widths and damage reduction belong
-to the shield.
+category (pawns only). It multiplies the melee and ranged block chance; zone widths and factors
+belong to the shield.
 
 | Source | Effect |
 |---|---|
@@ -246,12 +250,132 @@ easier-to-handle shield).
 The stat's explanation on the pawn's info card names the worn shield (with a link), or says no
 shield is worn, and says why the shield is currently unusable if it is.
 
+## Shield bash
+
+Three independent options, each set per shield. A shield can use any mix of them.
+
+### Bash attacks in normal melee
+
+Give the shield vanilla `tools` plus `CompProperties_Equippable`. Vanilla puts the melee attacks of
+worn apparel with `CompEquippable` into the wearer's melee pool, next to the weapon and body parts.
+The framework makes them usable: vanilla never assigns those attacks a caster, so the shield comp
+does it on equip and after loading a save.
+
+```xml
+<comps>
+  <li Class="CompProperties_Equippable" />
+  <li Class="Core40k.CompProperties_PhysicalShield"> ... </li>
+</comps>
+<tools>
+  <li>
+    <label>shield rim</label>
+    <capacities>
+      <li>Blunt</li>
+    </capacities>
+    <power>9</power>
+    <cooldownTime>2</cooldownTime>
+    <chanceFactor>0.5</chanceFactor>
+    <extraMeleeDamages>
+      <li>
+        <def>Stun</def>
+        <amount>2</amount>
+      </li>
+    </extraMeleeDamages>
+  </li>
+</tools>
+```
+
+- Melee picks between all available attacks by expected damage × `commonality` × the tool's
+  `chanceFactor`. Body-part attacks (fists) are cut to 30% of that, shield tools aren't, so they
+  compete with the weapon like any weapon tool. `chanceFactor` is the knob.
+- A pawn with a gun bashes with the shield instead of punching. A sword-and-board pawn mixes the two.
+- `Stun` in `extraMeleeDamages` stuns for `amount × 30` ticks (vanilla), with vanilla's stun
+  adaptation so a target can't be stunlocked.
+- The shield's attacks count toward the pawn's melee DPS.
+- `ConfigErrors` complains if a shield has `tools` but no `CompProperties_Equippable`.
+- The attacks don't check whether the shield is [active](#when-a-shield-works). Downed or asleep
+  pawns don't melee anyway.
+
+### Shield slam ability
+
+An active ability: the pawn walks up to an enemy and slams it with damage, a knockback and a stun.
+The framework ships the effect comp and an abstract base def, `BEWH_ShieldBashBase`. It inherits
+vanilla's `AbilityTouchBase`, so the pawn walks into touch range and the target is held still
+during the short windup. It is drafted-only, hostile, needs a pawn capable of violence, and has a
+15-second cooldown. Make a concrete def and grant it through the shield's `apparel.abilities`:
+
+```xml
+<AbilityDef ParentName="BEWH_ShieldBashBase">
+  <defName>BEWH_ShieldSlam</defName>
+  <label>shield slam</label>
+  <description>Slam the shield into an adjacent enemy, knocking them back and leaving them dazed.</description>
+  <iconPath>UI/Abilities/ShieldSlam</iconPath>
+  <comps>
+    <li Class="Core40k.CompProperties_AbilityShieldBash">
+      <damageAmount>10</damageAmount>
+      <scaleStat>BEWH_ShieldProficiency</scaleStat>
+      <stunTicks>120</stunTicks>
+      <knockbackCells>2</knockbackCells>
+      <impactDamage>5</impactDamage>
+    </li>
+  </comps>
+</AbilityDef>
+
+<!-- on the shield -->
+<apparel>
+  <abilities>
+    <li>BEWH_ShieldSlam</li>
+  </abilities>
+</apparel>
+```
+
+| Field | Default | Meaning |
+|---|---|---|
+| `damageDef` | `Blunt` | Damage type |
+| `damageAmount` | `8` | Damage dealt. `0` = no damage |
+| `armorPenetration` | `-1` | `-1` = vanilla melee default (`damage × 0.015`) |
+| `scaleStat` | — | Caster stat the damage is multiplied by, e.g. `BEWH_ShieldProficiency` |
+| `scaleFactor` | `1` | Extra multiplier on `scaleStat` |
+| `stunTicks` | `90` | Stun on the target. `0` = none |
+| `knockbackCells` | `1` | How far the target is pushed straight away from the caster. `0` = none |
+| `maxKnockbackBodySize` | `1.5` | Targets bigger than this aren't pushed, only damaged and stunned |
+| `impactDamage` | `0` | Extra blunt damage if the push is stopped by a wall, a pawn or the map edge |
+| `impactFleck` / `impactSound` | — | Optional feedback at the target |
+
+Order: damage, then knockback, then stun. The knockback stops before any cell that isn't standable
+or already holds a pawn, and doesn't cut wall corners diagonally. The target slides there over a
+few frames and its current job ends. Pawns in a bed aren't pushed.
+
+The gizmo is disabled, with the reason, when no shield is worn or the shield is
+[inactive](#when-a-shield-works). The slam itself can be blocked by the target's own shield. NPCs
+don't use the ability.
+
+### Counter-bash
+
+A blocked melee hit can stagger the attacker. All fields are on `CompProperties_PhysicalShield`.
+
+| Field | Default | Meaning |
+|---|---|---|
+| `counterBashChance` | `0` | Base chance per blocked melee hit. `0` = off. Multiplied by the wearer's shield proficiency, capped at 100% |
+| `counterBashStunTicks` | `60` | Stun on the attacker |
+| `counterBashDamage` | `0` | Damage to the attacker. `0` = none |
+| `counterBashDamageDef` | `Blunt` | Damage type |
+| `counterBashArmorPenetration` | `-1` | `-1` = vanilla melee default |
+| `counterBashKnockbackCells` | `0` | Push the attacker away |
+| `counterBashMaxKnockbackBodySize` | `1.5` | As for the slam |
+
+Only melee hits from a pawn standing next to the wearer count, and only hits the shield actually
+blocks (not during the block cooldown). The counter lands on the
+next tick, because the block happens in the middle of the attacker's own swing. It uses the same
+code as the slam, with a "Shield bash" mote when `showBlockText` is on. A counter-bash can't
+trigger a counter-bash in return, so two shield wearers don't bounce them back and forth.
+
 ## Info card
 
-The shield's own info card has a **Shield** section listing its block chance per zone, damage
-reduction per zone (only if any zone reduces damage), the front and back arc widths, the weapon-arm,
-melee and ranged multipliers (only when not 1), its armour rating, the block cap, and whether it
-blocks explosions.
+The shield's own info card has a **Shield** section listing its melee and ranged block chances,
+the front (only when not 100%), side and back factors, the front and back arc widths, the weapon-arm
+multiplier (only when not 1), its armour rating, the block cap, whether it blocks explosions, and its
+counter-bash chance (when set).
 
 ## Rendering
 
@@ -286,26 +410,33 @@ shield has `CompProperties_MultiColor` and its render node has a `texPath`.
 ## Debugging
 
 - `ConfigErrors` at load: the comp is on something that isn't apparel or isn't on `BEWH_Shield`,
-  arcs are negative or add up to more than 360, or a block chance is outside 0–1.
+  arcs are negative or add up to more than 360, a block chance is outside 0–1, a zone factor is
+  negative, or the shield has
+  `tools` but no `CompProperties_Equippable`.
 - With **dev mode and god mode** on, select a pawn wearing a shield to see its zones drawn around
   it: green lines are the edges of the front, red the edges of the back, cyan points to the shield
   arm.
 
 ## Save compatibility
 
-Additive. The comp saves one value (the tick of the last block). The "recently attacked" timer for combat visibility isn't saved, so after loading a save the shield of a pawn out of combat starts hidden. Adding a shield comp to a def
+Additive. The comp saves one value (the tick of the last block). Queued counter-bashes aren't
+saved; one pending when the game saves is dropped. Adding `CompProperties_Equippable` or
+`apparel.abilities` to a shield def that's already in a save is fine: the comp rebuilds the missing
+verb tracker on load, and vanilla adds apparel abilities on load. The "recently attacked" timer for combat visibility isn't saved, so after loading a save the shield of a pawn out of combat starts hidden. Adding a shield comp to a def
 that's already in a save is safe, and removing the content just removes the shields.
 
 ## Code reference
 
 | Type | Role |
 |---|---|
-| `CompProperties_PhysicalShield` / `Comp_PhysicalShield` | The shield's settings, cooldown, block effects, combat visibility, info card entries, debug overlay |
+| `CompProperties_PhysicalShield` / `Comp_PhysicalShield` | The shield's settings, the block hook (`PostPreApplyDamage`), cooldown, block effects, combat visibility, info card entries, debug overlay |
 | `ShieldUtils` | Finding the worn shield, active/ready checks, attack direction, block chance, `TryApplyShield`, `ShouldShowShield` |
-| `HarmonyPatch_ShieldPreApplyDamage` | Postfix on `Pawn.PreApplyDamage` that calls `ShieldUtils.TryApplyShield` |
 | `StatPart_ShieldProficiency` | The worn-shield line in the proficiency explanation (doesn't change the value) |
 | `StatWorker_Shields` | Keeps the Shield stat category to pawns |
 | `PawnRenderNodeWorker_Shield` | Render worker for worn shields |
+| `CompProperties_AbilityShieldBash` / `CompAbilityEffect_ShieldBash` | The shield slam ability effect |
+| `ShieldBashUtility` / `ShieldBashParams` | Shared damage, knockback and stun for the slam and counter-bash, and the next-tick counter-bash queue (ticked by `GameComponent_CoreUtils`) |
+| `BEWH_ShieldBashBase` | Abstract `AbilityDef` for shield slams |
 | `Core40kDefOf.BEWH_Shield`, `BEWH_ShieldProficiency`, `BEWH_Shields` | The layer, the stat, the stat category |
 
 Translation keys are under `BEWH.Framework.Shield.*`.

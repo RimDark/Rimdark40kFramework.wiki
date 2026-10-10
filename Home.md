@@ -4,7 +4,7 @@
 layer for the RimDark 40k mod family. It does not add any content on its own — no pawns,
 weapons, or factions. It exists so that RimDark 40k, RimDark 40k - Abhuman, and any other add-on
 mod can share one implementation of ranks, devotion, apparel/weapon customization, gene customization, ammo
-switching, shields, apparel set bonuses, persistent quests, voidfaring bonuses, and a large set of small reusable `DefModExtension`s and comps, instead of
+switching, shields, apparel set bonuses, artifact weapons, persistent quests, voidfaring bonuses, and a large set of small reusable `DefModExtension`s and comps, instead of
 each add-on reinventing them.
 
 This documentation describes what the framework provides and how a submod (or a standalone mod
@@ -28,6 +28,7 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
 | [Gene Customization](Gene-Customization) | Genes as customizable slots: `GeneVariantDef` variants with their own look, stats, colours and costs, set bonuses, and the customization dialog |
 | [Shields](Shields) | Physical shields worn on their own apparel layer: directional block chance and damage reduction, the shield proficiency stat |
 | [Apparel Set Bonuses](Apparel-Set-Bonuses) | `ApparelSetDef` — tiered stats, hediffs, abilities and weapon bonuses for wearing, wielding and fitting enough pieces of a set |
+| [Artifact Weapons](Artifact-Weapons) | Weapons that awaken into named artifacts: kinds, traits, stages earned through kills, wielder requirements, forced decorations, kill and bearer history |
 | [Persistent Quests](Persistent-Quests) | A storyteller comp that keeps offering a quest incident until it is resolved, with per-save tracking |
 | [Comps and Abilities](Comps-and-Abilities) | Reusable `ThingComp`, `CompAbilityEffect`, and `HediffComp` classes |
 | [DefModExtension Reference](DefModExtension-Reference) | The smaller, single-purpose `DefModExtension`s not covered on another page |
@@ -65,6 +66,9 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
   a shield proficiency stat driven by Melee skill.
 - **Apparel set bonuses** — tiered stat, hediff, ability and weapon rewards for wearing enough pieces
   of a named set of apparel, with weapons and decorations optionally counting as pieces.
+- **Artifact weapons** — weapons that awaken into named artifacts with traits that change the weapon and its
+  wielder, grow through stages earned by kills, keep a kill and bearer history, and can lock
+  decorations and colours onto the weapon.
 - **Persistent quests** — a storyteller comp for one-time story quests that are re-offered until
   they succeed (or a mod marks them done), gated by tech level, research and biome.
 - **Voidfaring bonuses** — pawn stats that boost Odyssey gravships and (optionally) Save Our

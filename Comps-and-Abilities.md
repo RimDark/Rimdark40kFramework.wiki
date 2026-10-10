@@ -111,6 +111,12 @@ max range), `stunTicks`, `hediffDef` (+ `severity`, `replaceExisting`, `onlyBrai
 onto the brain specifically), `effecterDef` (visual, spawned via a pre-cast action 17 ticks before
 impact).
 
+### `CompAbilityEffect_ShieldBash` (`CompProperties_AbilityShieldBash`)
+
+A melee-range shield slam: damage (optionally scaled by a caster stat), a straight-line knockback
+and a stun. Needs a worn, active physical shield. Use it with the abstract `BEWH_ShieldBashBase`
+def. See [Shields](Shields#shield-slam-ability).
+
 ### `Comp_DisableIfApparelCovers` (`CompProperties_DisableIfApparelCovers`)
 
 Disables the ability's gizmo (with an explanatory reason) if the pawn is wearing apparel covering
