@@ -15,8 +15,8 @@ finishes. See [Upgrades and Work](Upgrades-and-Work).
 | Class | Role |
 |---|---|
 | `CustomizationTabDef` | A `Def` describing one tab in the customization dialog: a label and a `tabDrawerClass` (a `Type` deriving from `CustomizerTabDrawer`). |
-| `CustomizerTabDrawer` | Base class for a tab's drawing/lifecycle logic: `Setup`, `DrawTab`, `OnAccept`, `OnReset`, `OnClose`. |
-| `CustomizationTabWorker` | Decides which items a tab shows up on. Set per tab as `workerClass`; the built-ins are `_Comp`, `_Decoration`, `_Upgrade` and `_AlternateTexture`. |
+| `CustomizerTabDrawer` | Base class for a tab's drawing/lifecycle logic: `Setup`, `DrawTab`, `IsVisible`, `OnAccept`, `OnReset`, `OnClose`. |
+| `CustomizationTabWorker` | Decides which items a tab shows up on. Set per tab as `workerClass`; the built-ins are `_Comp`, `_Coloring`, `_Decoration`, `_Upgrade` and `_AlternateTexture`. |
 | `CustomizationTabResolver` | Works out `ThingDef` → tabs at runtime and caches it. **This is what opts an item into the dialog** — there is nothing to declare per item. |
 | `DecorationIndex` | Startup index of which decorations/alternate forms/masks apply to which `ThingDef`, built once. Backs the resolver and the tab drawers. |
 | `Dialog_CustomizeApparel` / `Dialog_CustomizeWeapon` | The actual window. Built from every worn apparel item (or the equipped weapon) that resolves at least one tab, unioning all their tabs into one tabbed dialog. |
@@ -29,7 +29,7 @@ finishes. See [Upgrades and Work](Upgrades-and-Work).
 
 - the item carries the comp(s) that tab's drawer operates on, and
 - there is at least one piece of content for that tab applying to the item — a decoration, an
-  upgrade, or an alternate base form.
+  upgrade, an alternate base form, or a texture that can be recoloured.
 
 So an item just needs its comps, and the decorations that name it in their `appliesTo`:
 
@@ -49,7 +49,8 @@ So an item just needs its comps, and the decorations that name it in their `appl
 </ThingDef>
 ```
 
-That armour gets the Coloring tab (it has `CompMultiColor`), the Decoration tab and/or the Upgrades
+That armour gets the Coloring tab (it has `CompMultiColor` and a recolourable texture, see
+[Hiding the Coloring tab](#hiding-the-coloring-tab)), the Decoration tab and/or the Upgrades
 tab (it has `CompDecorative`, and only if cosmetic decorations / upgrades actually exist for it), and
 the Alternate base textures tab (it has `CompAlternateTexture`, and only if alternate forms exist).
 No tab ever appears empty.
@@ -62,11 +63,11 @@ The eight built-in `CustomizationTabDef`s (`1.6/Defs/Customization/Customization
 
 | defName | Tab | Drawer | Requires | Shown when |
 |---|---|---|---|---|
-| `BEWH_ArmorColoring` | Armor Coloring | `ArmorColoringTab` | `CompMultiColor` | always, on apparel |
+| `BEWH_ArmorColoring` | Armor Coloring | `ArmorColoringTab` | `CompMultiColor` | the base texture or an alternate form is recolourable, on apparel |
 | `BEWH_ArmorDecoration` | Armor Decoration | `ArmorDecorationTab` | `CompDecorative` | a cosmetic decoration applies |
 | `BEWH_ArmorUpgrades` | Armor Upgrades | `ArmorUpgradeTab` | `CompDecorative` | an upgrade applies |
 | `BEWH_ArmorAlternateBaseForms` | Alternate base textures | `ArmorAlternateTextureTab` | `CompAlternateTexture` | an alternate form applies |
-| `BEWH_WeaponColoring` | Weapon Coloring | `WeaponColoringTab` | `CompMultiColor` | always, on weapons |
+| `BEWH_WeaponColoring` | Weapon Coloring | `WeaponColoringTab` | `CompMultiColor` | the base texture or an alternate form is recolourable, on weapons |
 | `BEWH_WeaponDecoration` | Weapon Decoration | `WeaponDecorationTab` | `CompWeaponDecoration` | a cosmetic decoration applies |
 | `BEWH_WeaponUpgrades` | Weapon Upgrades | `WeaponUpgradeTab` | `CompWeaponDecoration` | an upgrade applies |
 | `BEWH_WeaponAlternateBaseForms` | Alternate base textures | `WeaponAlternateTextureTab` | `CompAlternateTexture` | an alternate form applies |
@@ -95,6 +96,11 @@ See [Upgrades and Work](Upgrades-and-Work) for what separates the Decoration and
 Coloring tabs both require only `CompMultiColor` and are otherwise indistinguishable. For a tab that
 also needs content to exist, subclass `CustomizationTabWorker` and override `AppliesTo`.
 
+`AppliesTo` decides per `ThingDef` whether the tab is offered at all. To hide a tab while the dialog
+is open, override `IsVisible(pawn)` on the drawer. It is checked every frame, so it can follow
+changes made in other tabs. If the open tab becomes hidden, the dialog switches to the first visible
+one. Hidden tabs are still set up, reset on Cancel and accepted on Accept.
+
 > **Legacy paths, both ignored:** `DefModExtension_AvailableDrawerTabDefs` (its `tabDefs` list) and
 > the older `CompProperties_MultiColor.tabDefs` are `[Obsolete]` and are **no longer read at all**.
 > The extension class is kept for one version so existing XML still parses; the framework logs one
@@ -113,6 +119,7 @@ colour channel affects).
   <defaultPrimaryColor>(0.5,0.5,0.5)</defaultPrimaryColor>
   <defaultSecondaryColor>(0.2,0.2,0.2)</defaultSecondaryColor>
   <defaultTertiaryColor>(0.8,0.1,0.1)</defaultTertiaryColor>
+  <baseTextureColourable>true</baseTextureColourable>   <!-- default true -->
 </li>
 ```
 
@@ -129,6 +136,38 @@ colour channel affects).
 - `ColourPresetDef` defines named colour swatches players can one-click apply
   (`primaryColour`/`secondaryColour`/`tertiaryColour`, `appliesTo` a list of defNames or
   `appliesToKind: Armor|Weapon|All`).
+
+### Hiding the Coloring tab
+
+The Coloring tab only shows while the texture the item currently uses can be recoloured:
+
+- The base texture is recolourable unless `baseTextureColourable` is `false`.
+- An [alternate base form](#alternate-base-textures) is recolourable when its `colorAmount` is above
+  `0` (the default is `1`).
+
+| Base texture | Selected alternate | Coloring tab |
+|---|---|---|
+| recolourable | none | shown |
+| not recolourable | none | hidden |
+| not recolourable | recolourable alternate | shown |
+| recolourable | alternate with `colorAmount` 0 | hidden |
+| not recolourable | no alternate is recolourable | never offered for the item |
+
+The tab follows the selection live: picking a recolourable alternate in the Alternate base textures
+tab makes the Coloring tab appear, and going back to the base texture hides it again. With several
+items in the dialog, the tab shows while any of them is recolourable and only lists those items.
+
+An item whose base texture can't be recoloured but whose alternates can still needs
+`CompMultiColor`, since that comp stores the colours. Keep `colorMaskAmount` at what the alternates
+need, because it still picks the shader. This only affects whether the tab shows; rendering is
+unchanged.
+
+```xml
+<li Class="Core40k.CompProperties_MultiColor">
+  <colorMaskAmount>3</colorMaskAmount>
+  <baseTextureColourable>false</baseTextureColourable>
+</li>
+```
 
 ## Alternate base textures
 
@@ -151,6 +190,14 @@ alternates, defined as `AlternateBaseFormDef` (a `DecorationDef` subclass — se
 </Core40k.AlternateBaseFormDef>
 ```
 
+`colorAmount` (inherited from `DecorationDef`, default `1`) is how many colour channels the Coloring
+tab offers while the alternate is selected; `0` or less means it can't be recoloured (see
+[Hiding the Coloring tab](#hiding-the-coloring-tab)).
+
+The first entry in the tab is the **Base Texture** button, drawn with the item's own icon, which
+goes back to the item's normal texture. It is blocked while a locked decoration is incompatible
+with the base texture.
+
 Selecting an alternate form: resets any `MaskDef` the item is currently using if that mask is in
 `incompatibleMaskDefs`; applies `newPrimaryColor`/`newSecondaryColor`/`newTertiaryColor` onto the
 item's `CompMultiColor` if present; removes any attached decorations incompatible with it (either
@@ -160,6 +207,10 @@ listed in the alternate's own `incompatibleDecorations`, or any decoration flagg
 Because `AlternateBaseFormDef` extends `DecorationDef`, an alternate form itself can carry
 `statOffsets`/`statFactors` — those surface under the `BEWH_AlternateTextureOffsets` /
 `BEWH_AlternateTextureFactors` stat categories on the item's info card.
+
+Render nodes using `Core40k.PawnRenderNode_FlagEdit` (such as [shields](Shields)) draw the selected
+alternate's `drawnTextureIconPath` instead of their own `texPath`, with the item's multi-colour
+colours.
 
 ## Applying default looks per pawnkind/faction
 

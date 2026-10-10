@@ -270,9 +270,12 @@ Give the shield its own render node with `Core40k.PawnRenderNodeWorker_Shield` a
   **offsets** (set one and the other uses it with x flipped) but not layers, so east still needs
   its own layer. The numbers are placeholders; tune them to your texture.
 - `Core40k.PawnRenderNode_FlagEdit` only uses the framework's [multi-colour](Customization-Framework#multi-colour-recolouring)
-  rendering (with masks and texture flags) when the def carries a `DefModExtension_TextureFlags`.
-  An empty one is enough, as in the example. Without it the node falls back to vanilla rendering
-  with the node's own shader and colour.
+  rendering (with masks and texture flags) when the def carries a `DefModExtension_TextureFlags`
+  (an empty one is enough, as in the example) or when an
+  [alternate base texture](Customization-Framework#alternate-base-textures) is selected on the
+  shield. With an alternate selected, the node draws the alternate's `drawnTextureIconPath` instead
+  of its own `texPath`. Otherwise the node falls back to vanilla rendering with the node's own
+  shader and colour.
 
 **Outfit stands** show a shield in the armour's colours on all four rotations, as long as the
 shield has `CompProperties_MultiColor` and its render node has a `texPath`.

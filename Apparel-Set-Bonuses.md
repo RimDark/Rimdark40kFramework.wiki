@@ -1,12 +1,12 @@
 # Apparel Set Bonuses
 
-An `ApparelSetDef` names a group of specific apparel. A pawn wearing enough pieces of it at once
-gets tiered rewards: stat offsets and factors, hediffs, and abilities (vanilla and VEF). Wear two
+An `ApparelSetDef` names a group of specific apparel, and optionally weapons and decorations. A pawn
+wearing, wielding and having fitted enough pieces of it at once gets tiered rewards: stat offsets and factors, hediffs, and abilities (vanilla and VEF). Wear two
 pieces of a Terminator suit and get a little sharp armour; wear all three and move faster and gain
 a linked-systems hediff. Take a piece off and the bonus goes away.
 
-It's the apparel version of [gene variant set bonuses](Gene-Customization#genevariantsetdef--set-bonuses),
-and the tiers use the same class (`SetBonusTier`), so the fields are identical.
+It's the apparel version of [gene variant set bonuses](Gene-Customization#genevariantsetdef--set-bonuses).
+Apparel set tiers (`ApparelSetTier`) have every gene set tier field plus a few weapon-related ones.
 
 The framework ships no sets. When no content mod defines one, the system does nothing at all.
 
@@ -43,6 +43,46 @@ The framework ships no sets. When no content mod defines one, the system does no
 </Core40k.ApparelSetDef>
 ```
 
+### With a weapon and a decoration
+
+Weapons and decorations count as pieces too. Here fatigues, powerpack webbing fitted to any worn
+apparel, and an equipped hellgun make three pieces. The tier only switches on while the hellgun is
+equipped, and the extra burst only applies to the hellgun.
+
+```xml
+<Core40k.ApparelSetDef>
+  <defName>BEWH_ApparelSet_GuardHotShotKit</defName>
+  <label>hot-shot kit</label>
+  <pieces>
+    <li>BEWH_GuardFatigues</li>
+  </pieces>
+  <decorations>
+    <li>BEWH_GuardPowerpackWebbing</li>
+  </decorations>
+  <weaponPieces>
+    <li>
+      <label>hellgun</label>
+      <weaponTags>
+        <li>BEWH_MilitarumHellgun</li>
+      </weaponTags>
+    </li>
+  </weaponPieces>
+  <tiers>
+    <li>
+      <requiredCount>3</requiredCount>
+      <label>hot-shot power feed</label>
+      <requiresWeapon>true</requiresWeapon>
+      <statFactors>
+        <RangedCooldownFactor>0.8</RangedCooldownFactor>
+      </statFactors>
+      <verbModifier>
+        <additionalBurstShotCount>2</additionalBurstShotCount>
+      </verbModifier>
+    </li>
+  </tiers>
+</Core40k.ApparelSetDef>
+```
+
 ## Fields
 
 `ApparelSetDef`:
@@ -52,11 +92,21 @@ The framework ships no sets. When no content mod defines one, the system does no
 | `label` | — | Used mid-sentence in the tier message ("Brother Castor has gained the *tactical dreadnought armour* set bonus") and capitalised on info cards, so write it lower case |
 | `description` | — | Shown at the top of the set's info card entry |
 | `pieces` | — | The apparel `ThingDef`s in the set. Specific defs only: one set per armour mark |
+| `weaponPieces` | — | Weapon slots, see below. Each counts as one piece while the pawn has a matching weapon equipped |
+| `decorations` | — | `DecorationDef`s that each count as one piece while fitted to anything the pawn wears or has equipped |
 | `tiers` | — | The rewards, see below. Leave it out for one tier that needs every piece (and grants nothing until you add rewards) |
 | `cumulativeTiers` | `true` | `true`: every tier reached applies (at 3 pieces, the 2-piece and 3-piece tiers both apply). `false`: only the highest tier reached applies |
 | `sortOrder` | `0` | Order of sets on info cards when a piece or pawn has several |
 
-Each tier (`SetBonusTier`):
+Each weapon piece (`SetWeaponPiece`):
+
+| Field | Meaning |
+|---|---|
+| `label` | Name shown in the set's member list. Defaults to the first weapon's label |
+| `weapons` | Specific weapon `ThingDef`s that match |
+| `weaponTags` | Any weapon whose `weaponTags` contains one of these matches. Resolved at startup, so weapons from other mods are picked up without listing them |
+
+Each tier (`ApparelSetTier`):
 
 | Field | Meaning |
 |---|---|
@@ -66,6 +116,9 @@ Each tier (`SetBonusTier`):
 | `givesHediffs` | Hediffs added while active and removed when it ends |
 | `givesAbilities` | Vanilla `AbilityDef`s, same |
 | `givesVFEAbilities` | VEF `AbilityDef`s, same |
+| `requiresWeapon` | Only active while a weapon piece of the set is equipped, even if the count is reached without it. Needs `weaponPieces` |
+| `requiredDecorations` | Decorations that must all be fitted for the tier to be active. Each must also be listed in the set's `decorations` |
+| `verbModifier` | `additionalBurstShotCount`, `additionalRange`, `additionalWarmupTime` (seconds). Applies only to the set's own weapons. Needs `weaponPieces` |
 
 Tiers are sorted by `requiredCount` at load, so the XML order doesn't matter.
 
@@ -78,11 +131,29 @@ the [Rank System](Rank-System#adding-the-comp) page.
 
 ## How pieces are counted
 
-- A piece counts while it is worn. Each def counts once.
+- An apparel piece counts while it is worn. Each def counts once.
+- A weapon piece counts while any matching weapon is equipped (primary, or a Dual Wield off-hand).
+  Weapons carried in the inventory don't count. Each weapon piece counts once.
+- A decoration counts while it is fitted to any worn apparel or equipped weapon. Pending changes
+  that are waiting for work at a station don't count until the work is done.
 - A piece can belong to several sets. Each set is counted on its own.
-- Only apparel. Weapons can't be set pieces.
 - The count is redone whenever the pawn's worn apparel changes (putting on, taking off, stripping,
-  dropping, a piece wearing out and being destroyed, pawn generation) and when a pawn spawns.
+  dropping, a piece wearing out and being destroyed, pawn generation), when a set weapon or a
+  weapon carrying a set decoration is equipped or unequipped, when a decoration change is
+  committed or force-added/removed, and when a pawn spawns.
+
+## Weapon bonuses
+
+There are two ways for a tier to affect weapons:
+
+- **Pawn stats** in `statOffsets`/`statFactors`. The useful ones are `RangedCooldownFactor`
+  (multiplies the cooldown between bursts), `AimingDelayFactor` (aiming time),
+  `ShootingAccuracyPawn` and `MeleeCooldownFactor`. These are stats of the pawn, so they apply to
+  whatever weapon the pawn uses. Use `requiresWeapon` to keep them tied to the kit.
+- **`verbModifier`**: flat changes to burst shots, range and warmup that only apply to verbs of
+  the set's own weapons. They stack with ammo modes, weapon decorations and artifact traits. Burst
+  never goes below 1, and range and warmup never below 0. These don't show on the weapon's vanilla
+  Range/Burst lines; they are listed in the set's info card entry.
 
 ## Stats
 
@@ -130,16 +201,25 @@ spawn or when a pawn is generated wearing the set, and losing a tier is silent.
   value is the worn count (`2/3`) when you're looking at a worn piece, otherwise the number of
   pieces. Its tooltip has the set's description, the piece list (worn pieces ticked), and every
   tier with its rewards, active ones marked. The entry links to every piece.
+- **On a weapon**: the same entry, in the Weapon section, for each set the weapon belongs to.
 - **On a pawn**: the same entry, in the Basics section, for each set with at least one active tier.
+- **Decoration tooltip**: a set decoration's tooltip in the customization tabs ends with "Part of
+  set: …".
 
 ## Debugging
 
-`ConfigErrors` at load: the set has no pieces, a null piece, a piece that isn't apparel, the same
-piece twice, or a tier whose `requiredCount` is below 1 or above the number of pieces.
+`ConfigErrors` at load: the set has no pieces, weapon pieces or decorations; a null piece, a piece
+that isn't apparel, or the same piece twice; a weapon piece with neither `weapons` nor
+`weaponTags`, or a listed weapon that isn't a weapon; a null or duplicate decoration; a tier whose
+`requiredCount` is below 1 or above the total number of pieces; `requiresWeapon` or `verbModifier`
+on a set without weapon pieces; a `requiredDecorations` entry not listed in `decorations`.
+
+A weapon piece whose weapons and tags match nothing loaded logs a warning at startup, since the mod
+with those weapons may simply not be active.
 
 ## Save compatibility
 
-Nothing is saved; the active sets are rebuilt from what each pawn wears. Adding sets to an existing
+Nothing is saved; the active sets are rebuilt from what each pawn wears and has equipped. Adding sets to an existing
 save is safe: pawns already wearing a full set get their bonus when the save loads. If a content
 mod's sets are removed, the framework stops managing their hediffs and abilities; normally the
 mod's hediff and ability defs are gone too and RimWorld drops them on load.
@@ -149,10 +229,14 @@ mod's hediff and ability defs are gone too and RimWorld drops them on load.
 | Type | Role |
 |---|---|
 | `ApparelSetDef` | The set |
-| `SetBonusTier` | One tier. Shared with `GeneVariantSetDef`, whose `GeneSetTier` is an empty subclass |
-| `ApparelSetIndex` | Startup lookups: which sets a piece belongs to, and every hediff/ability any set can grant |
+| `SetBonusTier` | Shared tier fields. `GeneVariantSetDef` uses the empty subclass `GeneSetTier` |
+| `ApparelSetTier` | Apparel set tier: adds `requiresWeapon`, `requiredDecorations`, `verbModifier` |
+| `SetWeaponPiece` | One weapon slot of a set |
+| `ApparelSetIndex` | Startup lookups: which sets an apparel piece, weapon or decoration belongs to, which weapons have verb modifiers, and every hediff/ability any set can grant |
+| `ApparelSetVerbUtility` | Applies tier verb modifiers from the Framework's burst/range/warmup postfixes |
 | `ApparelSetState` | A pawn's active sets and tiers, stats, and grant reconciliation. Held by `CompRankInfo` (`ApparelSets`, or `ApparelSetsIfAny`, which is null when the pawn wears no set piece) |
 | `HarmonyPatch_ApparelSetGearChanged` | Postfix on `Pawn_ApparelTracker.Notify_ApparelChanged` |
+| `HarmonyPatch_ApparelSetEquipmentAdded` / `Removed` | Postfixes on `Pawn_EquipmentTracker.Notify_EquipmentAdded` / `Notify_EquipmentRemoved` |
 | `HarmonyPatch_ApparelSetDisplayStats` | Postfix on `ThingDef.SpecialDisplayStats` for the info card entries |
 
 Translation keys are under `BEWH.Framework.ApparelSet.*`, plus `BEWH.Framework.StatReport.ApparelSet`

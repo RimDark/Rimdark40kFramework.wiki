@@ -26,7 +26,7 @@ which carries the fields common to every decoration:
 | `drawData` | `DrawData` | Default offset/scale/layer per rotation |
 | `drawSize` | `Vector2` | Draw size multiplier |
 | `colourable` | `bool` | Whether the player can recolour this decoration |
-| `colorAmount` | `int` | 1–3 recolourable channels |
+| `colorAmount` | `int` | 1–3 recolourable channels. On an `AlternateBaseFormDef`, `0` or less means the alternate texture can't be recoloured (see [Hiding the Coloring tab](Customization-Framework#hiding-the-coloring-tab)) |
 | `defaultColour` / `defaultColourTwo` / `defaultColourThree` | `Color?` | Defaults if not colourable-by-player, or the initial picker value if it is |
 | `useParentColourAsDefault` | `bool` | Default to the item's own `CompMultiColor` colours instead of white |
 | `hasParentColourPaletteOption` | `bool` | Offers "match parent colour" as a picker option |
@@ -50,6 +50,10 @@ which carries the fields common to every decoration:
 
 Anything in the last three rows only matters at a styling station — see
 [Upgrades and Work](Upgrades-and-Work).
+
+A decoration can also be a piece of an [apparel set](Apparel-Set-Bonuses#with-a-weapon-and-a-decoration),
+listed in the set's `decorations`. It counts while fitted to anything the pawn wears or has
+equipped, and its tooltip ends with "Part of set: …".
 
 ### Decoration categories
 
