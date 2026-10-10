@@ -38,6 +38,7 @@ which carries the fields common to every decoration:
 | `incompatibleDecorations` | `List<DecorationDef>` | Mutually exclusive with these other decorations |
 | `mustHaveRank` / `mustHaveGene` / `mustHaveTrait` / `mustHaveHediff` | requirement lists | Gate the decoration to pawns meeting them — enforced by `HasRequirements(pawn, out lockedReason)`, shown greyed-out with a tooltip reason otherwise. All entries in a list must be met |
 | `mustHaveGeneOneAmong` | `List<GeneDef>` | Gate on having **any one** of these genes, for tiered or mutually exclusive gene sets |
+| `mustHaveResearch` | `List<ResearchProjectDef>` | Gate on the colony having finished **all** of these projects. Unlike the pawn requirements it only gates *fitting*: gear that already carries the decoration keeps it (see [Research gating](#research-gating)) |
 | `statOffsets` / `statFactors` | `List<StatModifier>` | Applied to the **item's own** stats (armour ratings, insulation, mass, slot count) while attached (see below) |
 | `pawnStatOffsets` / `pawnStatFactors` | `List<StatModifier>` | Applied to the **wearer/holder's** stats while the item is equipped (see below) |
 | `givesAbilities` / `givesVFEAbilities` | ability lists | Granted while the item is equipped, removed when it is unequipped or the decoration is detached |
@@ -54,6 +55,34 @@ Anything in the last three rows only matters at a styling station — see
 A decoration can also be a piece of an [apparel set](Apparel-Set-Bonuses#with-a-weapon-and-a-decoration),
 listed in the set's `decorations`. It counts while fitted to anything the pawn wears or has
 equipped, and its tooltip ends with "Part of set: …".
+
+### Research gating
+
+`mustHaveResearch` gates a decoration behind research projects, all of which must be finished:
+
+```xml
+<mustHaveResearch>
+  <li>BEWH_Research_Example</li>
+</mustHaveResearch>
+```
+
+- In the Decoration and Upgrades tabs an unresearched decoration is greyed out and can't be fitted;
+  the tooltip lists the missing projects. The same applies to [alternate base
+  forms](Customization-Framework#alternate-base-textures) and to decorations inside a
+  [preset](#presets).
+- Research only gates **fitting**. Looted or traded gear and NPC gear keep their decorations —
+  equipping never strips a decoration for missing research.
+- Research is colony-wide, so a decoration gated only by research works without a pawn being
+  involved.
+- Each gated decoration is listed under its project's **Unlocks** in the research window, with the
+  decoration's own `iconPath` icon (projects it needs together with another appear under "Unlocked
+  with …"). Clicking it opens the decoration's info card: required research, the items it applies
+  to, its cost and work (when those settings are on) and its stat offsets/factors.
+
+In code, `DecorationDef.ResearchFinished` reports the research part on its own,
+`MeetsPawnRequirements(pawn)` the pawn part, and `MeetsRequirements(pawn)` /
+`HasRequirements(pawn, out reason)` both together. Override `MeetsPawnRequirements` (not
+`MeetsRequirements`) to add a pawn-bound requirement that should also strip on equip.
 
 ### Decoration categories
 
@@ -79,10 +108,12 @@ the **wearer** goes in `pawnStatOffsets`/`pawnStatFactors`, which
 is resolved for a pawn (`CompGraphicParent.GetPawnStatOffset`/`GetPawnStatFactor`, cached the same
 way). Keep them apart: a stat that exists on both the armour and the pawn — `ArmorRating_Sharp`, for
 instance — would otherwise count twice. Note a factor cannot lift a stat whose base is `0`
-(`TerrorSource`, `ToxicResistance`, most resistances); those need an offset. Requirements
-(`mustHaveRank`/`mustHaveGene`/`mustHaveTrait`/`mustHaveHediff`) are re-checked whenever the item
-is equipped (`RemoveInvalidDecorations`), so a decoration a pawn no longer qualifies for is
-stripped automatically rather than left silently attached. A decoration stripped that way costs no
+(`TerrorSource`, `ToxicResistance`, most resistances); those need an offset. Pawn requirements
+(`mustHaveRank`/`mustHaveGene`/`mustHaveGeneOneAmong`/`mustHaveTrait`/`mustHaveHediff`, plus
+`appliesToBodyTypes` on armor decorations) are re-checked whenever the item is equipped
+(`RemoveInvalidDecorations`, via `MeetsPawnRequirements`), so a decoration a pawn no longer
+qualifies for is stripped automatically rather than left silently attached. `mustHaveResearch` is
+not part of that check — see [Research gating](#research-gating). A decoration stripped that way costs no
 work, and its unlock is kept — refitting it once the pawn qualifies again is free.
 
 A decoration that carries `statOffsets`, `statFactors`, `pawnStatOffsets`, `pawnStatFactors` or
@@ -338,6 +369,7 @@ their colours/flip state/mask) that can be saved from the customization tab
 default via `DefModExtension_PawnKindCustomization.extraDecorationPreset`.
 
 A preset loaded by the player queues purchases for anything in it that isn't unlocked on that item
-yet, and the whole bill is confirmed on Accept. A preset applied during pawn generation is always
+yet, and the whole bill is confirmed on Accept. Decorations in it the pawn doesn't meet the
+requirements for (research included) are skipped, with one message listing them. A preset applied during pawn generation is always
 free. Presets replace the item's whole decoration set, cosmetic pieces and upgrades alike — unlike
 the per-tab **Remove All** button, which only clears what the tab it was pressed on is showing.

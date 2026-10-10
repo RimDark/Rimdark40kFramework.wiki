@@ -78,7 +78,7 @@ needed — optionally carrying a `DefModExtension_AmmoChanger`:
 
 | Field | Type | Meaning |
 |---|---|---|
-| `unlockedBy` | `ResearchProjectDef` | Ammo without a matching finished research is skipped when picking a fallback default, and blocks its float-menu option — leave unset for no research gate |
+| `unlockedBy` | `ResearchProjectDef` | Ammo without a matching finished research is skipped when picking a fallback default, and blocks its float-menu option. The ammo is also listed (with the projectile's own icon) under that project's *Unlocks* in the research window — leave unset for no research gate |
 | `effectiveRange` | `float?` | Overrides the weapon's `range` while this ammo is loaded |
 | `warmupTime` | `float?` | Overrides the weapon's `warmupTime` |
 | `shotsPerBurst` | `int?` | Overrides the weapon's `burstShotCount` |

@@ -198,6 +198,10 @@ The first entry in the tab is the **Base Texture** button, drawn with the item's
 goes back to the item's normal texture. It is blocked while a locked decoration is incompatible
 with the base texture.
 
+An alternate form honours the requirement fields it inherits (`mustHaveRank`, `mustHaveGene`,
+`mustHaveResearch`, …): while the pawn doesn't meet them it is greyed out with the reason in its
+tooltip and can't be selected. A form that is already selected stays selected.
+
 Selecting an alternate form: resets any `MaskDef` the item is currently using if that mask is in
 `incompatibleMaskDefs`; applies `newPrimaryColor`/`newSecondaryColor`/`newTertiaryColor` onto the
 item's `CompMultiColor` if present; removes any attached decorations incompatible with it (either

@@ -149,7 +149,7 @@ during pawn generation.
 
 In the picker, a decoration you haven't paid for yet on this item is tinted gold with a tooltip
 saying so; one you can't currently afford is greyed out and unclickable, the same treatment as a
-decoration whose rank/gene requirement isn't met.
+decoration whose rank/gene/research requirement isn't met.
 
 **Presets queue purchases.** Loading a [preset](Decorations#presets) containing upgrades you haven't
 bought on that item adds them like anything else, and the whole bill is confirmed on Accept — so
