@@ -17,8 +17,9 @@ the Decoration tab. The split is automatic:
 | Condition | Where it goes |
 |---|---|
 | `isInternal` is true | Upgrades |
-| `statOffsets` or `statFactors` is non-empty | Upgrades |
+| `statOffsets`, `statFactors`, `pawnStatOffsets` or `pawnStatFactors` is non-empty | Upgrades |
 | `givesAbilities`, `givesVFEAbilities` or `givesHediffs` is non-empty | Upgrades |
+| `customEffectDescriptions` is non-empty | Upgrades |
 | (weapons) grants or suppresses `tools`/`verbs`, or has a `verbModifier` | Upgrades |
 | none of the above | Decoration |
 
@@ -105,6 +106,21 @@ Abilities and hediffs from decorations are tied to the item being **worn**, not 
 decoration being attached: they are granted when the item is equipped and taken back when it is
 unequipped. (Before this, abilities were handed out on attach and never removed on unequip, so they
 leaked onto the pawn permanently.)
+
+### Custom effect text
+
+When an upgrade's effect lives in code rather than in stats, abilities or hediffs (a content mod
+checking whether a psychic hood is fitted, say), describe it with `customEffectDescriptions`:
+
+```xml
+<customEffectDescriptions>
+  <li>Protects the wearer from Perils of the Warp</li>
+</customEffectDescriptions>
+```
+
+Each line is shown under "Other effects" in the decoration's tooltip, on its info card and in the
+item's fitted decorations/upgrades report. The text is display only; it does nothing on its own. It
+works on any decoration, internal or visual, and can be translated through DefInjected.
 
 ## Cost and per-item unlocks
 
@@ -248,6 +264,7 @@ Added to `DecorationDef`, so available on both `ExtraDecorationDef` (armor) and
 | `isInternal` | `bool` | `false` | Changes what the item does without changing how it looks. Nothing is drawn; takes internal slots. |
 | `slotCost` | `int` | `1` | Internal slots this fills. Only read when `isInternal`. |
 | `givesHediffs` | `List<HediffDef>` | empty | Hediffs on the wearer/holder while the item is equipped. |
+| `customEffectDescriptions` | `List<string>` | empty | Display-only lines describing effects implemented elsewhere. Shown under "Other effects". |
 
 And on the ThingDef:
 

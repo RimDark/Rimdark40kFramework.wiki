@@ -43,6 +43,7 @@ which carries the fields common to every decoration:
 | `pawnStatOffsets` / `pawnStatFactors` | `List<StatModifier>` | Applied to the **wearer/holder's** stats while the item is equipped (see below) |
 | `givesAbilities` / `givesVFEAbilities` | ability lists | Granted while the item is equipped, removed when it is unequipped or the decoration is detached |
 | `extraApparelLayers` | `List<ApparelLayerDef>` | Apparel only. Layers the item also occupies while this decoration is fitted, so it can't be worn with apparel on those layers. See [Extra apparel layers](#extra-apparel-layers) |
+| `customEffectDescriptions` | `List<string>` | Free text lines describing effects implemented elsewhere (another mod's code checking for this decoration). Shown under "Other effects" in the tooltip, info card and fitted report. See [Upgrades and Work](Upgrades-and-Work#custom-effect-text) |
 | `cost` | `List<ThingDefCountClass>` | One-off materials to unlock this decoration on an individual item — see [Upgrades and Work](Upgrades-and-Work#cost-and-per-item-unlocks) |
 | `workAmount` / `removalWorkFactor` | `float` | Work to fit (default `100`) and to remove (default `× 0.5`) |
 | `isUpgrade` | `bool?` | `null` auto-detects whether this belongs on the Upgrades tab; set explicitly to force it |
