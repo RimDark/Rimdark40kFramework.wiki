@@ -41,14 +41,14 @@ which carries the fields common to every decoration:
 | `mustHaveResearch` | `List<ResearchProjectDef>` | Gate on the colony having finished **all** of these projects. Unlike the pawn requirements it only gates *fitting*: gear that already carries the decoration keeps it (see [Research gating](#research-gating)) |
 | `statOffsets` / `statFactors` | `List<StatModifier>` | Applied to the **item's own** stats (armour ratings, insulation, mass, slot count) while attached (see below) |
 | `pawnStatOffsets` / `pawnStatFactors` | `List<StatModifier>` | Applied to the **wearer/holder's** stats while the item is equipped (see below) |
-| `givesAbilities` / `givesVFEAbilities` | ability lists | Granted while the item is equipped, removed when it is unequipped or the decoration is detached |
+| `givesAbilities` / `givesVFEAbilities` | ability lists | Granted while the item is equipped, removed when it is unequipped or the decoration is detached. Listed under "Grants" in the tooltip, info card and fitted report |
 | `extraApparelLayers` | `List<ApparelLayerDef>` | Apparel only. Layers the item also occupies while this decoration is fitted, so it can't be worn with apparel on those layers. See [Extra apparel layers](#extra-apparel-layers) |
 | `customEffectDescriptions` | `List<string>` | Free text lines describing effects implemented elsewhere (another mod's code checking for this decoration). Shown under "Other effects" in the tooltip, info card and fitted report. See [Upgrades and Work](Upgrades-and-Work#custom-effect-text) |
 | `cost` | `List<ThingDefCountClass>` | One-off materials to unlock this decoration on an individual item — see [Upgrades and Work](Upgrades-and-Work#cost-and-per-item-unlocks) |
 | `workAmount` / `removalWorkFactor` | `float` | Work to fit (default `100`) and to remove (default `× 0.5`) |
 | `isUpgrade` | `bool?` | `null` auto-detects whether this belongs on the Upgrades tab; set explicitly to force it |
 | `isInternal` / `slotCost` | `bool` / `int` | Changes what the item does without changing how it looks — nothing is drawn, and it takes internal slots. See [Upgrades and Work](Upgrades-and-Work#internal-upgrades) |
-| `givesHediffs` | `List<HediffDef>` | Hediffs on the wearer/holder while the item is equipped |
+| `givesHediffs` | `List<HediffDef>` | Hediffs on the wearer/holder while the item is equipped. Listed under "Grants" alongside abilities |
 
 Anything in the last three rows only matters at a styling station — see
 [Upgrades and Work](Upgrades-and-Work).

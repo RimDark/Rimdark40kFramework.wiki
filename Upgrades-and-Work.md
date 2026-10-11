@@ -107,6 +107,12 @@ decoration being attached: they are granted when the item is equipped and taken 
 unequipped. (Before this, abilities were handed out on attach and never removed on unequip, so they
 leaked onto the pawn permanently.)
 
+Everything a decoration grants (vanilla abilities, VFE abilities, then hediffs) is listed under
+"Grants" in its tooltip and in the item's fitted report. On the decoration's info card it is one
+"Grants" entry under the equipped stats; hovering it shows each one with its own description, and
+each links to its own info card. Use [custom effect text](#custom-effect-text) when a hediff or
+ability's own description doesn't explain what it actually does.
+
 ### Custom effect text
 
 When an upgrade's effect lives in code rather than in stats, abilities or hediffs (a content mod
