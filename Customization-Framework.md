@@ -126,6 +126,12 @@ colour channel affects).
 - `colorMaskAmount == 3` makes the graphic render with the framework's own three-colour shader,
   `Core40kDefOf.BEWH_CutoutThreeColor` (`ShaderTypeDef`); anything less uses the item's normal
   shader (or the item's own `graphicData.shaderType`).
+  - On 1.6 the shader comes from the framework's Unity asset bundle (`AssetBundles/bewh_*`). On 1.7
+    (Waylith) it is a native `ShaderDef` (`BEWH_CutoutThreeColor`) backed by
+    `1.7/Shaders/BEWH_CutoutThreeColor.frag.glsl`. The mask's red/green/blue channels tint with
+    `_DrawColor`/`_DrawColorTwo`/`_DrawColorThree`; unmasked areas are left untouched. Always reference
+    the `ShaderTypeDef` by defName (`<shaderType>BEWH_CutoutThreeColor</shaderType>`), never by shader
+    path — the path differs between versions.
 - If no `defaultPrimaryColor` is set, apparel/weapons made from stuff default to the stuff's
   colour; otherwise white.
 - `MaskDef` (see below) is picked per-item in the coloring tab, not fixed on the comp — a `MaskDef`
@@ -249,7 +255,8 @@ you're spawning gear onto a pawn outside the normal equip path.
   shaders, the framework's three-colour shader (used automatically whenever `colorMaskAmount == 3`
   on `CompMultiColor`, see above) does not degrade gracefully without a real mask texture present.
   If an item using it renders wrong (or not at all), check that it actually has a `MaskDef` — its
-  own `defaultMask`, or one the player can select — pointing at a texture that exists.
+  own `defaultMask`, or one the player can select — pointing at a texture that exists. On 1.7 a
+  missing mask no longer breaks the render; the item simply shows untinted.
 - **"Could not find texture ..._<BodyType>" in the log.** Base graphics, masks, and decoration art
   are all looked up with a body-type (and, with Female Apparel Variants installed, gender) suffix
   appended to the configured path. If a texture with that suffix can't be found, the usual cause
