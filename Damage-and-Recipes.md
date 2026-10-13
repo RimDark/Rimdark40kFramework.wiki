@@ -93,3 +93,7 @@ severity instead of failing once already present — the mechanism behind someth
   <!-- run this recipe again later to bump the hediff's severity by 1, up to its maxSeverity -->
 </RecipeDef>
 ```
+
+## Repair recipes
+
+Repair bills for damaged weapons and armour (1.7 only) have their own page: [Equipment Repair](Equipment-Repair).
