@@ -254,7 +254,9 @@ pawn happens to be in.
 
 Applies `hediffToApply` the first time the carrier is downed (`triggerOnDowned`) or passes
 `triggerOnBloodLoss` severity, then waits `rearmDelayTicks` before it can fire again. Set
-`triggerOnBloodLoss` negative to trigger on downing alone. `triggeredMessage` is an optional
+`triggerOnBloodLoss` negative to trigger on downing alone. `ignoreDownedWhileAnesthetized`
+(default true) stops the downed trigger while the carrier has the anesthetic hediff, so surgery
+does not set it off; the blood loss trigger still works. `triggeredMessage` is an optional
 translation key, sent for player pawns only.
 
 ## Map-wide hediff ability
