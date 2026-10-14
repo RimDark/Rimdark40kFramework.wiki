@@ -118,11 +118,19 @@ category, and its prerequisites are specific to whichever category it's being ev
 
 `colonyLimitOfRank` is a `Vector2`: `x` is a flat cap, `y` is "one more slot per `y` colonists".
 `(1, 0)` = exactly 1 in the colony ever; `(0, 10)` = uncapped base, +1 slot per 10 colonists;
-`(1, 10)` = 1 base slot, +1 more per 10 colonists. `GameComponent_RankInfo` tracks how many
-limited-rank slots are currently taken; `CompRankInfo` only counts a rank against the limit if it
-was actually granted through a path that consumes a slot (recruiting, arresting, resurrection,
-generating directly into the player faction) — a raider or visitor's rank does not eat a colony
-slot until/unless they join the player.
+`(1, 10)` = 1 base slot, +1 more per 10 colonists. `GameComponent_RankInfo.CurrentAmountOfRank`
+is counted from the pawns themselves: every living pawn of the player faction that is not a prisoner
+or slave, wherever it is (maps, caravans, world, transporters), counts once for each limited rank it
+holds. Raiders, visitors, prisoners, slaves and pawns taken by another faction (mind control,
+kidnapping) take up no slot while in that state.
+
+When a pawn starts counting again (recruited, released, freed, returning from another faction,
+resurrected) and one of its limited ranks is already full, that pawn loses the rank
+(`RankUtils.StripRanksOverLimit`, highest tier first) and the player gets a message. The count is
+cached and rebuilt after rank, faction or guest status changes, deaths, and every 2500 ticks.
+Call `GameComponent_RankInfo.Notify_RankHoldersChanged()` if your code moves pawns in a way the
+framework cannot see. `rankLimits`, `CompRankInfo.LimitCountedRanks`, `PawnGainedRank`,
+`PawnLostRank` and `PawnResetRanks` remain for compatibility but no longer affect the count.
 
 ### Title requirements (Royalty)
 
