@@ -213,7 +213,9 @@ Selecting an alternate form: resets any `MaskDef` the item is currently using if
 item's `CompMultiColor` if present; removes any attached decorations incompatible with it (either
 listed in the alternate's own `incompatibleDecorations`, or any decoration flagged
 `isIncompatibleWithBaseTexture` when reverting to the default/no alternate form); and swaps in
-`givesAbilities`/`givesVFEAbilities` for the abilities the *previous* selection granted.
+the `givesAbilities`/`givesVFEAbilities` and `givesHediffs` of the new form for those the *previous*
+selection granted. The selected form's abilities and hediffs are given to the wearer/holder when the
+item is equipped and taken away when it is unequipped.
 Because `AlternateBaseFormDef` extends `DecorationDef`, an alternate form itself can carry
 `statOffsets`/`statFactors` — those surface under the `BEWH_AlternateTextureOffsets` /
 `BEWH_AlternateTextureFactors` stat categories on the item's info card.
