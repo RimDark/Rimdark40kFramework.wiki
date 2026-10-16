@@ -193,8 +193,15 @@ alternates, defined as `AlternateBaseFormDef` (a `DecorationDef` subclass — se
   <incompatibleMaskDefs>
     <li>BEWH_SomeMask</li>
   </incompatibleMaskDefs>
+  <renderSkipFlags>
+    <li>Beard</li>
+  </renderSkipFlags>
 </Core40k.AlternateBaseFormDef>
 ```
+
+`renderSkipFlags` replaces the item's own `apparel.renderSkipFlags` while the form is selected, so a
+form can show hair, beard or eyes the base item hides (or the other way round). Leave it out to keep
+the item's own behaviour; `<li>None</li>` hides nothing.
 
 `colorAmount` (inherited from `DecorationDef`, default `1`) is how many colour channels the Coloring
 tab offers while the alternate is selected; `0` or less means it can't be recoloured (see
