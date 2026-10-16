@@ -168,6 +168,24 @@ renders on by default), and `appliesToBodyTypes` (restricts the decoration to sp
 `BodyTypeDef`s — checked against the pawn's body type, accounting for
 `DefModExtension_ForcesBodyType` on the worn apparel).
 
+`apparelSpecificDrawData` (`Dictionary<string, DecorationDrawData>`, `ExtraDecorationDef` only) adds an
+offset, layer and scale per host armor defName on top of `drawData`, per facing, exactly like the
+per-item precision data. Use it when one decoration should sit differently on different armors
+without duplicating the def. Offsets add, layers add, scales multiply. The Debug copy button in the
+precision tab (dev mode) exports a ready-to-paste entry for the armor being edited.
+
+```xml
+<apparelSpecificDrawData>
+  <li>
+    <key>BEWH_TerminatorArmor</key>
+    <value>
+      <dataSouth><offset>(0, 0, 0.14)</offset></dataSouth>
+      <dataEast><offset>(0.28, 0, 0.14)</offset><layer>-10</layer><scale>1.1</scale></dataEast>
+    </value>
+  </li>
+</apparelSpecificDrawData>
+```
+
 There is also `PawnRenderNodeWorker_AttachmentShoulderPad` and `PawnRenderNodeWorker_AttachmentBackpack`
 for the two most common armor decoration slots, and `Dialog_EditExtraDecorationPresets` /
 `ExtraDecorationPresetDef` / `DecorationPresetDef` for saving a set of attached decorations as a
