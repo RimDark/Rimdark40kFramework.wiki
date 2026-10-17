@@ -172,7 +172,9 @@ renders on by default), and `appliesToBodyTypes` (restricts the decoration to sp
 offset, layer and scale per host armor defName on top of `drawData`, per facing, exactly like the
 per-item precision data. Use it when one decoration should sit differently on different armors
 without duplicating the def. Offsets add, layers add, scales multiply. The Debug copy button in the
-precision tab (dev mode) exports a ready-to-paste entry for the armor being edited.
+precision tab (dev mode) exports a ready-to-paste entry for the armor being edited, preceded by an XML
+comment naming the decoration the entry belongs on (for weapon decorations it exports a
+`weaponSpecificDrawData` entry keyed by the weapon's defName, with the same comment).
 
 ```xml
 <apparelSpecificDrawData>
