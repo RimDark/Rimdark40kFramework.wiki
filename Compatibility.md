@@ -25,6 +25,15 @@ soft dependency of the framework. Load order relative to the other mod does not 
 - Loads after `SmashPhil.VehicleFramework` (`loadAfter`, not a hard dependency) — no direct code
   reference to it currently, this only affects load order.
 
+## Mods that hide helmets or show hair under them
+
+No patch needed. Decoration render nodes ask the host apparel's own render node(s) whether they
+would draw (`PawnRenderNodeWorker_AttachmentExtraDecoration.HostApparelVisible`), so any mod that
+hides headgear or armour by patching `PawnRenderNodeWorker_Apparel_Head.CanDrawNow`/
+`PawnRenderNodeWorker_Apparel_Body.CanDrawNow` or by adding a `PawnRenderSubWorker` to the apparel
+node hides the decorations as well. Mods that bypass the worker entirely (patching
+`PawnRenderNode.AppendRequests`) are not covered. See [Decorations](Decorations).
+
 ## Save Our Ship 2
 
 `SaveOurShip2Compat.Apply(harmony)`. When `SaveOurShip2.AccuracyCalculator` resolves, patches its

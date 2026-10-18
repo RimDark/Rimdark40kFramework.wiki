@@ -168,6 +168,14 @@ renders on by default), and `appliesToBodyTypes` (restricts the decoration to sp
 `BodyTypeDef`s — checked against the pawn's body type, accounting for
 `DefModExtension_ForcesBodyType` on the worn apparel).
 
+A decoration only draws while the apparel it sits on draws. `PawnRenderNode_AttachmentExtraDecoration.HostApparelNodes`
+resolves (lazily, on first draw) every render node in the tree whose `apparel` is the decoration's host, and
+`PawnRenderNodeWorker_AttachmentExtraDecoration.HostApparelVisible` hides the decoration unless at least one of those
+nodes passes its own `Worker.CanDrawNow` and every `SubWorker.CanDrawNowSub`. That is the same check vanilla runs on the
+apparel node itself, so anything that hides a helmet or armour through its worker (hide-hat mods, hair-under-hat mods,
+"hats only on map", beds) hides its decorations with it. Apparel with no render node at all (no worn graphic) falls back
+to `PawnRenderNodeWorker_Apparel_Head.HeadgearVisible` for head decorations.
+
 `apparelSpecificDrawData` (`Dictionary<string, DecorationDrawData>`, `ExtraDecorationDef` only) adds an
 offset, layer and scale per host armor defName on top of `drawData`, per facing, exactly like the
 per-item precision data. Use it when one decoration should sit differently on different armors
