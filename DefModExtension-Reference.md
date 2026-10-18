@@ -139,6 +139,23 @@ Put on the **apparel's** `ThingDef` (despite the gene-sounding name, this one li
 not the gene) — postfixes `EquipmentUtility.CanEquip` so only pawns with the active gene can wear
 or wield it, with a translated refusal reason.
 
+### `DefModExtension_HidesHead`
+
+```xml
+<li Class="Core40k.DefModExtension_HidesHead">
+  <rotations>        <!-- optional; leave out to hide the head on every facing -->
+    <li>East</li>
+    <li>West</li>
+  </rotations>
+</li>
+```
+Hides the wearer's head (and head tattoo) on the listed facings while the apparel is worn,
+like `hideBodyGraphic` on `DefModExtension_ForcesBodyType` does for the body. Postfixes
+`PawnRenderNodeWorker.GetGraphic` and swaps the head graphic for an empty one, so the head node
+still draws and everything attached to it (helmets, head decorations, hair and beard rules) keeps
+working. On headgear it only applies while headgear is visible, so the head comes back in beds or
+with hats hidden. Use it when a helmet is offset away from the head and the head would show around it.
+
 ## On a gene (`GeneDef.modExtensions`)
 
 ### `DefModExtension_GenderDistribution`
