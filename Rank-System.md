@@ -132,6 +132,21 @@ Call `GameComponent_RankInfo.Notify_RankHoldersChanged()` if your code moves paw
 framework cannot see. `rankLimits`, `CompRankInfo.LimitCountedRanks`, `PawnGainedRank`,
 `PawnLostRank` and `PawnResetRanks` remain for compatibility but no longer affect the count.
 
+`RankUtils.CountsTowardsRankLimits(Pawn)` (1.7) is the rule above as one call: it returns `true`
+when the pawn is alive, of the player faction, and not a prisoner or slave. The framework uses it
+for the count itself and to spot pawns joining or leaving the count. Use it in your own code before
+granting a limited rank, so a pawn that doesn't count yet isn't held to the cap and one that does
+isn't pushed over it:
+
+```csharp
+var comp = pawn.GetComp<CompRankInfo>();
+if (RankUtils.CountsTowardsRankLimits(pawn) && RankUtils.IsLimited(rank)
+    && !comp.GameComponentRankInfo.CanHaveMoreOfRank(rank))
+{
+    return; // no free slot for this rank
+}
+```
+
 ### Title requirements (Royalty)
 
 `requiredTitlesAll`/`requiredTitlesOneAmong` on a `RankDef`, or `unlockedByTitle`/`lockedByTitle`
