@@ -18,7 +18,7 @@
 * [Shields](Shields)
 * [Apparel Set Bonuses](Apparel-Set-Bonuses)
 * [Artifact Weapons](Artifact-Weapons)
-* [Equipment Repair](Equipment-Repair) (1.7)
+* [Equipment Repair](Equipment-Repair)
 * [Persistent Quests](Persistent-Quests)
 * [Comps and Abilities](Comps-and-Abilities)
 * [DefModExtension Reference](DefModExtension-Reference)

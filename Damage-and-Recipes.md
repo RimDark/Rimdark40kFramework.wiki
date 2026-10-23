@@ -96,4 +96,4 @@ severity instead of failing once already present — the mechanism behind someth
 
 ## Repair recipes
 
-Repair bills for damaged weapons and armour (1.7 only) have their own page: [Equipment Repair](Equipment-Repair).
+Repair bills for damaged weapons and armour have their own page: [Equipment Repair](Equipment-Repair).

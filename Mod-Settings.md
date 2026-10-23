@@ -12,7 +12,7 @@ settings window (`Core40kMod` / `CoreMod`, under **Mod Options → RimDark 40k -
 | Notify on rank eligibility | `notifyOnRankEligibility` | `true` | Toggles the [rank eligibility messages](Rank-System#eligibility-notifications) |
 | Notify on gene variant availability | `notifyOnGeneVariantAvailability` | `true` | Toggles the [gene variant availability messages](Gene-Customization#notifications) |
 | Always show worn shields | `alwaysShowShields` | `false` | When off, worn [shields](Shields#rendering) are only drawn while the wearer is drafted, fighting or was recently attacked |
-| Repair cost (1.7 only) | `repairCostFactor` | `0.5` | Share of an item's crafting cost a full [repair](Equipment-Repair#cost) uses, 0–200% in 5% steps, with a reset button. At 0% repairs are free |
+| Repair cost | `repairCostFactor` | `0.5` | Share of an item's crafting cost a full [repair](Equipment-Repair#cost) uses, 0–200% in 5% steps, with a reset button. At 0% repairs are free |
 
 ## Customization tab (`ModSettingTab_CoreCustomization`)
 

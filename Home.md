@@ -29,7 +29,7 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
 | [Shields](Shields) | Physical shields worn on their own apparel layer: directional block chance and damage reduction, the shield proficiency stat |
 | [Apparel Set Bonuses](Apparel-Set-Bonuses) | `ApparelSetDef` — tiered stats, hediffs, abilities and weapon bonuses for wearing, wielding and fitting enough pieces of a set |
 | [Artifact Weapons](Artifact-Weapons) | Weapons that awaken into named artifacts: kinds, traits, stages earned through kills, wielder requirements, forced decorations, kill and bearer history |
-| [Equipment Repair](Equipment-Repair) | **1.7 only.** Repair bills that restore damaged weapons and armour for a share of their crafting cost, scaled by damage |
+| [Equipment Repair](Equipment-Repair) | Repair bills that restore damaged weapons and armour for a share of their crafting cost, scaled by damage |
 | [Persistent Quests](Persistent-Quests) | A storyteller comp that keeps offering a quest incident until it is resolved, with per-save tracking |
 | [Comps and Abilities](Comps-and-Abilities) | Reusable `ThingComp`, `CompAbilityEffect`, and `HediffComp` classes |
 | [DefModExtension Reference](DefModExtension-Reference) | The smaller, single-purpose `DefModExtension`s not covered on another page |
@@ -70,7 +70,7 @@ see [Getting Started](Getting-Started#15-vs-16) for what that means for you.
 - **Artifact weapons** — weapons that awaken into named artifacts with traits that change the weapon and its
   wielder, grow through stages earned by kills, keep a kill and bearer history, and can lock
   decorations and colours onto the weapon.
-- **Equipment repair** (1.7 only) — repair bills that bring damaged weapons and armour back to full hit points
+- **Equipment repair** — repair bills that bring damaged weapons and armour back to full hit points
   for a share of their crafting cost, keeping the item itself with its quality and decorations.
 - **Persistent quests** — a storyteller comp for one-time story quests that are re-offered until
   they succeed (or a mod marks them done), gated by tech level, research and biome.
