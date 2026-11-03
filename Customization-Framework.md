@@ -72,6 +72,10 @@ The eight built-in `CustomizationTabDef`s (`1.6/Defs/Customization/Customization
 | `BEWH_WeaponUpgrades` | Weapon Upgrades | `WeaponUpgradeTab` | `CompWeaponDecoration` | an upgrade applies |
 | `BEWH_WeaponAlternateBaseForms` | Alternate base textures | `WeaponAlternateTextureTab` | `CompAlternateTexture` | an alternate form applies |
 
+**(1.6, 1.7)** A ninth tab, `BEWH_PawnBodyColoring` (`PawnBodyColoringTab`, requires
+`CompMultiColorPawn`), paints mech and animal bodies. It opens from the pawn's Paint button, not a
+styling station. See [Pawn Body Colouring](Pawn-Body-Colouring).
+
 See [Upgrades and Work](Upgrades-and-Work) for what separates the Decoration and Upgrades tabs.
 
 ### Adding your own tab
@@ -86,14 +90,16 @@ See [Upgrades and Work](Upgrades-and-Work) for what separates the Decoration and
   <requiredComps>
     <li>MyMod.CompSomething</li>
   </requiredComps>
-  <targetKind>Apparel</targetKind>   <!-- Any (default) | Apparel | Equipment -->
+  <targetKind>Apparel</targetKind>   <!-- Any (default, items only) | Apparel | Equipment | Pawn (1.6, 1.7) -->
   <sortOrder>5</sortOrder>
 </Core40k.CustomizationTabDef>
 ```
 
 `requiredComps` matches subclasses too, so listing `Core40k.CompDecorativeBase` also matches
 `CompDecorative` and `CompWeaponDecoration`. `targetKind` exists because the armor and weapon
-Coloring tabs both require only `CompMultiColor` and are otherwise indistinguishable. For a tab that
+Coloring tabs both require only `CompMultiColor` and are otherwise indistinguishable. Since 1.2.134 (1.6 and 1.7), `Any`
+matches items only and `Pawn` matches non-humanlike pawn races (see
+[Pawn Body Colouring](Pawn-Body-Colouring)). For a tab that
 also needs content to exist, subclass `CustomizationTabWorker` and override `AppliesTo`.
 
 `AppliesTo` decides per `ThingDef` whether the tab is offered at all. To hide a tab while the dialog
@@ -133,7 +139,9 @@ colour channel affects).
     the `ShaderTypeDef` by defName (`<shaderType>BEWH_CutoutThreeColor</shaderType>`), never by shader
     path — the path differs between versions.
 - If no `defaultPrimaryColor` is set, apparel/weapons made from stuff default to the stuff's
-  colour; otherwise white.
+  colour; otherwise white. With
+  [`DefModExtension_IgnoreStuffColor`](DefModExtension-Reference#defmodextension_ignorestuffcolor)
+  on the def, the stuff's colour is white too.
 - `MaskDef` (see below) is picked per-item in the coloring tab, not fixed on the comp — a `MaskDef`
   is a separate texture (`maskPath`) whose `appliesTo` list of defNames (or `appliesToKind: All`)
   determines which items it's offered on. `useBodyTypes: true` on a `MaskDef` appends
@@ -225,7 +233,8 @@ selection granted. The selected form's abilities and hediffs are given to the we
 item is equipped and taken away when it is unequipped.
 Because `AlternateBaseFormDef` extends `DecorationDef`, an alternate form itself can carry
 `statOffsets`/`statFactors` — those surface under the `BEWH_AlternateTextureOffsets` /
-`BEWH_AlternateTextureFactors` stat categories on the item's info card.
+`BEWH_AlternateTextureFactors` stat categories on the item's info card. As with decorations, those
+only change the item's own stats; wearer bonuses go in `pawnStatOffsets`/`pawnStatFactors`.
 
 Render nodes using `Core40k.PawnRenderNode_FlagEdit` (such as [shields](Shields)) draw the selected
 alternate's `drawnTextureIconPath` instead of their own `texPath`, with the item's multi-colour

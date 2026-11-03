@@ -176,12 +176,19 @@ slot's total). While a variant is applied, the pawn's **gene tab** shows the var
 and the slot's net effect in place of the gene's own
 (`HarmonyPatch_GeneTabVariantDescription`).
 
+Both list the stats under "Stats" and the granted abilities and hediffs under "Abilities" and
+"Hediffs" (1.7), the same layout as the rank tab; set bonus tiers use it too. A `GeneVariantDef`
+subclass can add lines by overriding `DescribeEffects(EffectReport report, List<string> statLines)`
+(call base). See [Rank System](Rank-System#rank-effects-17) for `EffectReport`.
+
 ### Requirements
 
-`mustHaveRank`, `mustHaveGene`, `mustHaveTrait` (`TraitData`: `<TraitDef>degree</TraitDef>`),
-`mustHaveHediff` and `mustHaveResearch` on both the slot extension and the variant go through the
-shared `RequirementUtility` (the same checks decorations use). A locked variant stays visible in
-the grid with a lock icon and the reason in its tooltip.
+`mustHaveRank`, `mustHaveGene`, `mustHaveGeneOneAmong` (1.7), `mustHaveTrait` (`TraitData`:
+`<TraitDef>degree</TraitDef>`), `mustHaveHediff` and `mustHaveResearch` on both the slot extension and
+the variant become the shared [requirement classes](Requirements) at load time, the same ones
+decorations and ranks use. A `<requirements>` list (1.7) on either takes any other requirement class.
+A locked variant stays visible in the grid with a lock icon, and its tooltip lists every requirement,
+white when met and red when not.
 
 A variant whose requirements later lapse (a rank lost, a gene removed) is **stripped**, the way
 decorations are stripped from armour on equip: on dialog open, when the pawn spawns after a load,

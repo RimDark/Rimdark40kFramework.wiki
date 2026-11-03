@@ -166,7 +166,8 @@ bubble, no gizmo — and switches on as soon as something raises that stat, typi
 decoration's `statOffsets`. The source has to be the item itself: either a positive
 `EnergyShieldEnergyMax` in the ThingDef's own `statBases`, or a positive offset on a decoration
 fitted to it — the stat has no `defaultBaseValue`, so the comp does not treat an unset stat as a
-field. `blocksRangedWeapons` defaults to `false`, so the wearer shoots out of it.
+field. Fitting or removing a decoration switches the field at once; any other change to the stat is
+picked up within 250 ticks (1.7, since 1.2.124). `blocksRangedWeapons` defaults to `false`, so the wearer shoots out of it.
 The bubble is a little larger than a shield belt's (`minDrawSize` 1.35, `maxDrawSize` 1.75) and, with
 `scaleWithVisualSize` (default `true`), is multiplied by the wearer's drawn size from VEF's render
 cache, so `VEF_BodySize_*` and `VEF_CosmeticBodySize_*` grow it along with the pawn; the hit flash

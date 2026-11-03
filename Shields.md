@@ -375,7 +375,8 @@ trigger a counter-bash in return, so two shield wearers don't bounce them back a
 The shield's own info card has a **Shield** section listing its melee and ranged block chances,
 the front (only when not 100%), side and back factors, the front and back arc widths, the weapon-arm
 multiplier (only when not 1), its armour rating, the block cap, whether it blocks explosions, and its
-counter-bash chance (when set).
+counter-bash chance (when set). Since 1.2.119 (1.7) the section also shows on the def's info card
+(crafting menu, research, trade), not only on a shield that already exists.
 
 ## Rendering
 

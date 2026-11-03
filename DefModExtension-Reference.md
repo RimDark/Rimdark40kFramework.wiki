@@ -156,6 +156,62 @@ still draws and everything attached to it (helmets, head decorations, hair and b
 working. On headgear it only applies while headgear is visible, so the head comes back in beds or
 with hats hidden. Use it when a helmet is offset away from the head and the head would show around it.
 
+## On anything made from stuff (`ThingDef` / `TerrainDef` `modExtensions`)
+
+### `DefModExtension_IgnoreStuffColor`
+
+(1.6 and 1.7, since 1.2.124)
+
+```xml
+<li Class="Core40k.DefModExtension_IgnoreStuffColor" />
+```
+Things made from stuff normally take the stuff's colour (steel turns them grey, gold yellow). A def
+with this extension is drawn untinted with every material it can be made from, including materials
+added by other mods. Use it on stuffable apparel, weapons or buildings whose textures are already
+painted.
+
+No Harmony patch: once at startup, the framework adds a white `colorPerStuff` entry for every stuff in
+`GenStuff.AllowedStuffsFor(def)` and refreshes the def's `uiIconColor`. `colorPerStuff` entries the def
+sets itself are kept, so you can still give a specific stuff its own colour. It has no effect on defs
+that aren't made from stuff. Items with `CompMultiColor` and a `defaultPrimaryColor` already ignore
+the stuff colour for their paint; this covers the rest (plain `Cutout` textures, icons, ground graphics).
+
+### `DefModExtension_FixedGenerationStuff`
+
+(1.6 and 1.7, since 1.2.124)
+
+```xml
+<li Class="Core40k.DefModExtension_FixedGenerationStuff" />   <!-- uses the def's defaultStuff -->
+
+<li Class="Core40k.DefModExtension_FixedGenerationStuff">
+  <stuff>Plasteel</stuff>                                      <!-- or a specific stuff -->
+</li>
+```
+For stuffable apparel and weapons. Generated pawns (raiders, faction and quest pawns, pawnkind
+`apparelRequired`, `specificApparelRequirements`, role apparel, pawnkind `weaponTags`) always get the
+item in this one stuff instead of a random one. Players can still craft it from any stuff it allows.
+Use it when the item's stats are balanced around its default material and NPCs should keep using
+exactly that.
+
+Postfixes on `PawnApparelGenerator.Reset` and `PawnWeaponGenerator.Reset` remove the def's other
+(thing, stuff) pairs from the lists pawn generation picks from. The remaining pair gets the def's whole
+`generateCommonality`, so the item shows up as often as before. If `stuff` isn't one the def can be made
+from, an error is logged and the def stays random. A pawnkind's `weaponStuffOverride` that isn't the
+fixed stuff rules the weapon out for that pawnkind. Trader stock and quest reward items are not
+affected. Pairs with [`DefModExtension_IgnoreStuffColor`](#defmodextension_ignorestuffcolor) on
+painted, stuffable items.
+
+### Making an existing item stuffable
+
+(1.6 and 1.7, since 1.2.124; no extension needed)
+
+Bills saved before an item became stuffable keep an ingredient filter that allows no stuff, so they
+never start and no material can be picked. When a save loads, the framework gives every bill whose
+recipe takes a stuff but allows none of it the recipe's default ingredient filter, and logs a message
+per bill. A content mod that patches existing items into stuffable ones needs no save-compat work
+for bills. Items already in the save get the def's default stuff from vanilla, which logs one
+"made from stuff but has no stuff set" error per item on the first load.
+
 ## On a gene (`GeneDef.modExtensions`)
 
 ### `DefModExtension_GenderDistribution`

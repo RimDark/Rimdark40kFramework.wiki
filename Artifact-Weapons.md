@@ -197,7 +197,22 @@ A dormant trait does nothing: no stats, verb changes, hediffs, abilities or work
 </wielderRequirements>
 ```
 
-Every list that is set must be met, except `mustHaveGeneOneAmong`, which needs any one. Requirements
+Every list that is set must be met, except `mustHaveGeneOneAmong`, which needs any one. An `<extra>`
+list inside the node (1.7) takes any other [requirement class](Requirements):
+
+```xml
+<wielderRequirements>
+  <mustHaveGene><li>BEWH_GeneSeed</li></mustHaveGene>
+  <extra>
+    <li Class="Core40k.PawnRequirement_Skills">
+      <skills><Melee>10</Melee></skills>
+    </li>
+  </extra>
+</wielderRequirements>
+```
+
+The artifact tab lists what an unworthy wielder is missing, and a stage's
+`ArtifactCondition_WielderRequirements` shows each requirement under its line (1.7). Requirements
 are checked on equip, on every kill, and every 2500 ticks while held, so a rank or gene gained while
 holding the weapon wakes its traits without waiting for a kill.
 

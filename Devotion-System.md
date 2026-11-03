@@ -131,7 +131,8 @@ out reason)` removes a creed entirely and fails with a translated reason once th
   For a *sustained* mood effect, give the tier a hediff and use a vanilla `ThoughtWorker_Hediff`
   thought on it; no framework code needed.
 - `extraEffects` — `Core40k.DevotionTierEffect` subclasses with `Apply(pawn, creed, tier)`,
-  `Remove(pawn, creed, tier)` and an optional `ExplanationFor`. `Remove` also runs from
+  `Remove(pawn, creed, tier)` and an optional `ExplanationFor(creed, tier)`, whose text is added
+  below the tier's `letterOnReach` letter (1.7, since 1.2.124). `Remove` also runs from
   `ClearAllDevotion` and from load reconciliation, so it must be safe on a tier that was never applied.
 - `DevotionUtils.TierChanged` — a static `event Action<Pawn, DevotionCreedDef, int from, int to>`
   raised after the payload diff. Subscribe from a `[StaticConstructorOnStartup]` class. Not raised

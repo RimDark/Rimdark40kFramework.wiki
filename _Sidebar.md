@@ -5,11 +5,13 @@
 
 **Customization**
 * [Customization Framework](Customization-Framework)
+* [Pawn Body Colouring](Pawn-Body-Colouring)
 * [Decorations](Decorations)
 * [Upgrades and Work](Upgrades-and-Work)
 
 **Systems**
 * [Rank System](Rank-System)
+* [Requirements](Requirements)
 * [Devotion System](Devotion-System)
 * [Changeable Ammo](Changeable-Ammo)
 * [Voidfaring System](Voidfaring-System)

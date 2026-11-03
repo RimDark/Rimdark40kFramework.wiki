@@ -34,6 +34,12 @@ translation key `BEWH.Framework.RankSystem.RankTab`) only appears for pawns carr
   <unlockedByGene>BEWH_Gene_Astartes</unlockedByGene>
   <!-- lockedByGene / lockedByHediff / lockedByTrait (+ traitDegree) also available -->
 
+  <!-- (1.7) any requirement classes: all unlockRequirements must be met, and any met
+       lockRequirement locks the tree. See Requirements -->
+  <unlockRequirements>
+    <li Class="Core40k.PawnRequirement_Age"><minAge>18</minAge></li>
+  </unlockRequirements>
+
   <!-- optional (Royalty only, see below) -->
   <unlockedByTitle MayRequire="Ludeon.RimWorld.Royalty">Knight</unlockedByTitle>
   <lockedByTitle MayRequire="Ludeon.RimWorld.Royalty">Baron</lockedByTitle>
@@ -66,7 +72,8 @@ Each `<li>` under `ranks` is a `RankCategorySpecificData`: the `rankDef`, its `d
 in the tab's tree layout, and its prerequisites within *this* category —
 `rankRequirements` (must hold **all** listed ranks for at least the given number of days) and
 `rankRequirementsOneAmong` (must hold **at least one**). A rank can appear in more than one
-category, and its prerequisites are specific to whichever category it's being evaluated in.
+category, and its prerequisites are specific to whichever category it's being evaluated in; to show
+the link between the two trees, give it a [bridge](#bridges-between-categories-17).
 
 ## `RankDef` — one rank
 
@@ -89,6 +96,13 @@ category, and its prerequisites are specific to whichever category it's being ev
   </requiredTraitsOneAmong>
   <incompatibleRanks><li>BEWH_Rank_Chaplain</li></incompatibleRanks>
 
+  <!-- (1.7) Extra requirement classes, checked after the fields above. See "Requirement classes" below -->
+  <requirements>
+    <li Class="Core40k.PawnRequirement_Hediffs">
+      <hediffs><li>BEWH_Hediff_BlackCarapace</li></hediffs>
+    </li>
+  </requirements>
+
   <!-- Royalty-only, see "Title requirements" below -->
   <requiredTitlesOneAmong>
     <li MayRequire="Ludeon.RimWorld.Royalty">Knight</li>
@@ -109,6 +123,11 @@ category, and its prerequisites are specific to whichever category it's being ev
   <customEffectDescriptions>
     <li>Commands squad formations.</li> <!-- flavour text only, shown in the rank's bonus list -->
   </customEffectDescriptions>
+
+  <!-- (1.7) Extra effect classes, applied after the fields above. See "Rank effects" below -->
+  <effects>
+    <li Class="MyMod.RankEffect_SquadBanner" />
+  </effects>
   <specialistRank>false</specialistRank>
   <defaultFirstRank>false</defaultFirstRank>
 </Core40k.RankDef>
@@ -170,6 +189,89 @@ quietly either way. `exactTitle="false"` compares `RoyalTitleDef.seniority` nume
 modded faction's own title ladder can accidentally satisfy a requirement written against a vanilla
 faction's titles unless you set `<faction>`.
 
+### Requirement classes (1.7)
+
+Rank requirements use the shared [requirement classes](Requirements). At load time the fields above
+(`requiredSkills`, `requiredTraitsAll`, `incompatibleRanks`, …) are turned into these, and a rank's
+`<requirements>` list adds more after them, so existing XML keeps working unchanged. The rank tab shows
+each requirement as a header with one line per entry, white when met and red when not, and the header
+ends in ✓ or a red × for its section as a whole. See [Requirements](Requirements) for the list of
+classes and how to write your own; a custom requirement written for ranks works on decorations, gene
+variants and artifacts too.
+
+Two requirements are built in and only make sense on ranks: `RankRequirement_ColonyLimit` (from
+`colonyLimitOfRank`) and `RankRequirement_CategoryRanks` (the category's `rankRequirements` /
+`rankRequirementsOneAmong`). They are always set through those fields. Unlike the category's lists,
+a `PawnRequirement_Ranks` in `<requirements>` applies in every category the rank is in. In rank checks
+the `RequirementContext` also carries `rank`, `category`, `CategoryData` and `RankLearningFactor`.
+
+#### Overriding `RequirementMet` (older way)
+
+Subclasses that override
+`RequirementMet(StringBuilder stringBuilder, Pawn pawn, CompRankInfo rankComp, RankCategoryDef currentlySelectedRankCategory, out string reason)`
+keep working. If an override never calls `base.RequirementMet`, the framework still checks the
+rank's own requirements and adds them to the text. Lines you append yourself are shown as written;
+use `RankDef.AppendRequirementHeader(stringBuilder, header)` and
+`RankDef.AppendRequirement(stringBuilder, text, met)` to get the same layout and colour, and append
+them before calling base, which turns the builder into `reason`. To check a rank from code, call
+`rankDef.RequirementMet(pawn, rankComp, category)` (result only) or the overload with
+`out string reason` (with text) rather than the virtual method.
+
+### Rank effects (1.7)
+
+What a rank does while held is a list of `RankEffect` classes, the same way its requirements are a
+list of requirement classes. At load time the `givesX` fields become effects, and a rank's
+`<effects>` list adds more after them, so existing XML keeps working unchanged:
+
+| Class | Fields | Built from |
+|---|---|---|
+| `RankEffect_Stats` | `statOffsets`, `statFactors` | `statOffsets`, `statFactors` |
+| `RankEffect_Abilities` | `abilities`, `vfeAbilities` | `givesAbilities`, `givesVFEAbilities` |
+| `RankEffect_Hediffs` | `hediffs` (`hediffDef`, `bodyPartDef`, `initialSeverity`) | `givesHediffs` |
+| `RankEffect_RecreationFromSkills` | `skills` | `recreationFromSkills` |
+| `RankEffect_Passions` | `passions` | `givesPassions` |
+| `RankEffect_RemoveRanks` | `ranks` | `removeRanksOnUnlock` (always applied after the others) |
+| `RankEffect_Description` | `descriptions` (text only, under "Other effects") | `customEffectDescriptions` (always listed last) |
+
+The built-in classes can be listed in `<effects>` too, which is handy from a patch: stats and
+recreation skills in `<effects>` count the same as the fields.
+
+To write your own, subclass `Core40k.RankEffect` and override what you need. `Apply` runs when the
+pawn gains the rank, `Remove` when it loses it (the rank is already out of `UnlockedRanks` by then),
+`Describe` writes the rank tab's bonus text, and `Notify_Killed` runs when a holder dies. `Remove`
+should be safe on a pawn that has already lost what `Apply` gave.
+
+```csharp
+public class RankEffect_SquadBanner : Core40k.RankEffect
+{
+    public override void Apply(CompRankInfo rankComp, RankDef rank) { /* give the banner */ }
+
+    public override void Remove(CompRankInfo rankComp, RankDef rank) { /* take it back */ }
+
+    public override void Describe(EffectReport report)
+    {
+        report.Line("Squad", "Carries the company banner");
+    }
+}
+```
+
+`EffectReport` collects the bonus text as sections: `Line(header, text)` adds a line to that
+header's section, and lines written under a header that already exists join it, so an effect that
+writes under `EffectReport.StatsHeader` or `AbilitiesHeader` lands in the same section as the
+built-in ones. It also has `Stats(offsets, factors)`, `Grants(abilities, vfeAbilities, hediffs)` and
+`Defs(header, defs)`. Decoration, gene variant and set bonus tooltips are written with the same class,
+so effect text looks alike everywhere.
+
+From code, `rankDef.AllEffects` is the full list, and `AllStatOffsets`, `AllStatFactors`,
+`AllRecreationSkills` and `AllPassions` gather those from every effect of the rank.
+
+#### Overriding `UnlockRank`, `RemoveRank` and `BuildRankBonusString` (older way)
+
+Subclasses that override these keep working, as long as they call base: the base methods are what
+apply, remove and describe the rank's effects. To add bonus text, overriding
+`DescribeEffects(EffectReport report)` (call base) is simpler than `BuildRankBonusString`, whose
+`StringBuilder` parameter is no longer used.
+
 ## Pre-unlocked ranks on a `PawnKindDef`
 
 `DefModExtension_PawnKindRanks` grants ranks automatically when a pawn of that kind generates
@@ -217,6 +319,73 @@ passed `null`, every rank the pawn holds) and re-arms that category's eligibilit
 flags so the pawn can be told about them again as they re-earn them. This is exposed to XML as an
 ability effect — see `CompAbilityEffect_ResetRanks` in
 [Comps and Abilities](Comps-and-Abilities#ability-effects).
+
+## The rank tree view (1.7)
+
+The rank tab's tree has no scrollbars: drag empty space to move it, scroll to zoom (0.4x to 2x,
+around the cursor), and double-click empty space to fit it back in view. It opens fitted to the
+whole tree, between 0.75x and 1x; a tree too big to fit at 0.75x opens on its leftmost column, and
+the rest is a drag or scroll away. `displayPosition` is unchanged, and rows don't need to start at 0.
+Since 1.2.132 `x` may be negative too.
+
+Lines to `rankRequirementsOneAmong` prerequisites are dashed, since any one of them is enough. A
+one-among list with a single rank is a hard requirement and stays solid.
+
+### Bridges between categories (1.7)
+
+When a rank is placed in two categories, a bridge shows how the trees connect. Next to the rank,
+greyed "ghost" copies of ranks from the other tree appear, outlined in that tree's colour and linked
+by a dashed line. Clicking a ghost opens the other category with the same rank selected and in view.
+
+```xml
+<!-- In BEWH_RankCategory_Schola -->
+<li>
+  <rankDef>BEWH_Rank_Acolyte</rankDef>
+  <displayPosition>(6, 0)</displayPosition>
+  <rankRequirements><BEWH_Rank_Cadet>7</BEWH_Rank_Cadet></rankRequirements>
+  <bridges>
+    <BEWH_RankCategory_Psyker>Portal</BEWH_RankCategory_Psyker>
+  </bridges>
+</li>
+```
+
+Each entry under `bridges` is named after the other category, and its value is the role:
+
+| Role | Ghosts shown | Placed |
+|---|---|---|
+| `Portal` | the ranks that follow this one in the other category (the tree continues there) | to the right |
+| `Entrance` | the ranks this one requires in the other category (it can be reached from there) | to the left |
+
+- Declaring one side is enough: the other category gets the opposite role automatically. Declare
+  both sides only to place the ghosts yourself on that side too.
+- Ghosts go in the first free spot near the rank. Add an offset in cells to fix the spot, e.g.
+  `Entrance (-1.5, 0)` or `Portal (0, 1.5)`. Ghosts stack downwards from there, centred on it.
+- Up to three ghosts are shown per bridge; the last says "+N more" when hovered, and the tooltip
+  lists them all.
+- If the other category is locked for the pawn, its ghosts show a lock and clicking them gives the
+  reason instead (god mode opens it anyway).
+- The rank's own tooltip in the tree names the categories it is bridged to.
+- `treeColor` on a `RankCategoryDef` sets the colour of ghosts that lead into it
+  (`<treeColor>(0.3, 0.8, 0.8)</treeColor>`, default purple).
+- Startup errors: a bridge to the rank's own category, to a category that doesn't place the rank,
+  or the same role declared on both sides.
+- Bridges only change the view. Holding a rank counts in every category it's placed in, as before.
+- Mods using the Ranks of Imperium (KhRanks40k) bridge format can switch by removing
+  `Class="KhRanks40k.RankBridgeData"` from the entry; the `bridges` XML is the same.
+
+## Testing in dev mode (1.7)
+
+With dev mode on, the rank tab has buttons for testing a rank tree:
+
+- **reset ranks** (top right of the tab) runs `ResetRanks` on the open category.
+- **give rank / remove rank** (right of the selected rank's name) gives the rank, ignoring its
+  requirements, or takes it away.
+- **-1d / +1d** (left of the name, only for a held rank) changes how many days the pawn has held it,
+  for testing `ranks` requirements with a minimum number of days. Hold shift to change it by 10.
+
+With god mode on, every category can be opened from the category menu, whatever its unlock and lock
+requirements; locked ones are marked "(god mode)" and still show their requirements as a tooltip.
+Any colonist with the rank comp gets the tab.
 
 ## Gating abilities on ranks
 

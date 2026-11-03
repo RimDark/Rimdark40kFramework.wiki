@@ -39,6 +39,7 @@ which carries the fields common to every decoration:
 | `mustHaveRank` / `mustHaveGene` / `mustHaveTrait` / `mustHaveHediff` | requirement lists | Gate the decoration to pawns meeting them — enforced by `HasRequirements(pawn, out lockedReason)`, shown greyed-out with a tooltip reason otherwise. All entries in a list must be met |
 | `mustHaveGeneOneAmong` | `List<GeneDef>` | Gate on having **any one** of these genes, for tiered or mutually exclusive gene sets |
 | `mustHaveResearch` | `List<ResearchProjectDef>` | Gate on the colony having finished **all** of these projects. Unlike the pawn requirements it only gates *fitting*: gear that already carries the decoration keeps it (see [Research gating](#research-gating)) |
+| `requirements` | `List<PawnRequirement>` | (1.7) Any [requirement classes](Requirements), checked after the fields above: age, skills, body type, "one among" lists, your own classes. The tooltip shows every requirement, white when met and red when not |
 | `statOffsets` / `statFactors` | `List<StatModifier>` | Applied to the **item's own** stats (armour ratings, insulation, mass, slot count) while attached (see below) |
 | `pawnStatOffsets` / `pawnStatFactors` | `List<StatModifier>` | Applied to the **wearer/holder's** stats while the item is equipped (see below) |
 | `givesAbilities` / `givesVFEAbilities` | ability lists | Granted while the item is equipped, removed when it is unequipped or the decoration is detached. Listed under "Grants" in the tooltip, info card and fitted report |
@@ -52,6 +53,12 @@ which carries the fields common to every decoration:
 
 Anything in the last three rows only matters at a styling station — see
 [Upgrades and Work](Upgrades-and-Work).
+
+The tooltip lists the item's stats under "Item stats" and the wearer's under "Wearer stats" (1.7),
+then grants and other effects, each as a header with its lines indented below it. A Def subclass
+that adds effects of its own can override `DescribeEffects(EffectReport report)` (call base) to add
+them; `WeaponDecorationDef` lists its added melee attacks this way. See
+[Rank System](Rank-System#rank-effects-17) for `EffectReport`.
 
 A decoration can also be a piece of an [apparel set](Apparel-Set-Bonuses#with-a-weapon-and-a-decoration),
 listed in the set's `decorations`. It counts while fitted to anything the pawn wears or has
@@ -82,8 +89,9 @@ equipped, and its tooltip ends with "Part of set: …".
 
 In code, `DecorationDef.ResearchFinished` reports the research part on its own,
 `MeetsPawnRequirements(pawn)` the pawn part, and `MeetsRequirements(pawn)` /
-`HasRequirements(pawn, out reason)` both together. Override `MeetsPawnRequirements` (not
-`MeetsRequirements`) to add a pawn-bound requirement that should also strip on equip.
+`HasRequirements(pawn, out reason)` both together. `AllRequirements` (1.7) is the full list. To add a
+pawn-bound requirement that should also strip on equip, put a [requirement class](Requirements) in
+`<requirements>`; overriding `MeetsPawnRequirements` still works too.
 
 ### Decoration categories
 
@@ -108,7 +116,13 @@ the **wearer** goes in `pawnStatOffsets`/`pawnStatFactors`, which
 `GetValueUnfinalizedFromVariousFactorPatch` applies as `(value + offsets) * factors` whenever a stat
 is resolved for a pawn (`CompGraphicParent.GetPawnStatOffset`/`GetPawnStatFactor`, cached the same
 way). Keep them apart: a stat that exists on both the armour and the pawn — `ArmorRating_Sharp`, for
-instance — would otherwise count twice. Note a factor cannot lift a stat whose base is `0`
+instance — would otherwise count twice.
+
+To make a decoration raise an armour piece's protection, put the rating in `statOffsets`. It adds to
+that piece's own rating (shown on its info card), so it protects only the body parts the piece
+covers. A rating in `pawnStatOffsets` is natural armour instead: it applies to every body part, on
+top of whatever is worn. (1.7, since 1.2.124: before that, item `statOffsets` on decorations and
+alternate forms also reached the wearer, so armour decorations counted twice.) Note a factor cannot lift a stat whose base is `0`
 (`TerrorSource`, `ToxicResistance`, most resistances); those need an offset. Pawn requirements
 (`mustHaveRank`/`mustHaveGene`/`mustHaveGeneOneAmong`/`mustHaveTrait`/`mustHaveHediff`, plus
 `appliesToBodyTypes` on armor decorations) are re-checked whenever the item is equipped
