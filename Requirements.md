@@ -38,7 +38,7 @@ red when not. The header ends in ✓ when its section as a whole is met and a re
 | Class | Fields | Met when |
 |---|---|---|
 | `PawnRequirement_Skills` | `skills` (see [Skills](#skills)), `oneAmong`, `minCount`, `useSum`, `sumMin`, `sumMax` | skills within their levels, or their summed levels within `sumMin`–`sumMax` |
-| `PawnRequirement_Ranks` | `ranks` (`<BEWH_Rank_Sergeant>30</BEWH_Rank_Sergeant>`, days; `0` = just held), `oneAmong` | ranks held (for `daysAs` days, scaled by `BEWH_RankLearningFactor`) |
+| `PawnRequirement_Ranks` | `ranks` (`<BEWH_Rank_Sergeant>30</BEWH_Rank_Sergeant>`, days; `0` = just held), `oneAmong` | ranks held (for `daysAs` days, scaled by `BEWH_RankLearningFactor`). Entries whose rank isn't loaded are skipped (1.7) |
 | `PawnRequirement_Traits` | `traits` (`traitDef` + `degree`), `oneAmong` | traits present |
 | `PawnRequirement_Titles` | `titles` (see [Rank System](Rank-System#title-requirements-royalty)), `oneAmong` | titles held; ignored without Royalty |
 | `PawnRequirement_Genes` | `genes`, `oneAmong`, `passWithoutGeneTracker` | genes active |
