@@ -210,6 +210,38 @@ comment naming the decoration the entry belongs on (for weapon decorations it ex
 </apparelSpecificDrawData>
 ```
 
+### Glowing decorations
+
+(1.7) `glowChannels` (`ExtraDecorationDef` only) lists the mask channels that can light up. `Colour`,
+`ColourTwo` and `ColourThree` are the mask's red, green and blue, so a decoration needs no extra textures:
+the areas its mask already paints are what glows.
+
+```xml
+<glowChannels>
+  <li>ColourTwo</li>
+  <li>ColourThree</li>
+</glowChannels>
+```
+
+A decoration with `glowChannels` gets a `Glow: On/Off` button under its icon in the Decoration tab. It starts
+off, is saved with the item (`DecorationSettings.GlowEnabled`, set through `CompDecorativeBase.SetDecorationGlow`)
+and is kept in presets. In a `DecorationPresetDef` entry, set it with `<glowEnabled>true</glowEnabled>`.
+
+While it is on, the lit channels stay bright in the dark. They are also drawn brighter than their painted colour,
+with a slightly whiter centre and a soft halo a few texels wide, so the glow still shows in daylight and in the
+customization preview (portraits have no light overlay). The halo stays inside the decoration's own texture
+area, so leave a few pixels of empty space around lit parts that sit at the edge of the texture.
+
+The light overlay draws at render queue 3100, and a shader's queue covers its whole draw, so one shader cannot
+have part of a texture on each side of it. The decoration therefore draws twice: as normal, then again through
+`BEWH_GlowThreeColor` (queue 3150, `1.7/Shaders/BEWH_GlowThreeColor.frag.glsl`), which shows only the lit channels.
+Channels that are not lit reach the shader as `_DrawColor`/`_DrawColorTwo`/`_DrawColorThree` with zero alpha. The
+second draw is a render node on the same decoration with `isGlowPass` set, so it shares the flip, `drawData`,
+`apparelSpecificDrawData`, precision offsets and visibility. It also draws on outfit stands and on unworn armour.
+
+For light that isn't part of the painted art, such as a beam or a large glow, use a separate decoration with
+the `TransparentPostLight` shader instead.
+
 There is also `PawnRenderNodeWorker_AttachmentShoulderPad` and `PawnRenderNodeWorker_AttachmentBackpack`
 for the two most common armor decoration slots, and `Dialog_EditExtraDecorationPresets` /
 `ExtraDecorationPresetDef` / `DecorationPresetDef` for saving a set of attached decorations as a
