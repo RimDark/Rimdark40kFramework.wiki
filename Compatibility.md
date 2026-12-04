@@ -22,8 +22,8 @@ soft dependency of the framework. Load order relative to the other mod does not 
   `DefModExtension_GivesVEFAbility`, and every `givesVFEAbilities` list across ranks, decorations,
   and alternate forms) and `VEF.Genes` (`Gene_AddRandomGeneAndOrTraitByWeight` checks against
   VEF's own `GeneExtension.forceFemale`/`forceMale`).
-- Loads after `SmashPhil.VehicleFramework` (`loadAfter`, not a hard dependency) — no direct code
-  reference to it currently, this only affects load order.
+- Loads after `SmashPhil.VehicleFramework` (`loadAfter`, not a hard dependency). The framework has
+  no compile-time reference to it; see [Vehicle Framework](#vehicle-framework) below.
 
 ## Mods that hide helmets or show hair under them
 
@@ -63,6 +63,14 @@ all four rotations, a superset of FAV's own `_south`-only lookup) whenever the w
 falling back to the ordinary body-typed path if no such file exists — so this works whether or not
 FAV is even installed, and modders supplying art only need to follow FAV's naming convention, not
 add anything framework-specific.
+
+## Vehicle Framework
+
+`VehicleFrameworkCompat.Apply(harmony)`. When `Vehicles.VehicleTurret` resolves, postfixes its
+`MaxRange` and `WarmupTicks` getters and transpiles `TurretRotationTick` so that
+`DefModExtension_VehicleCrewEfficiency` can scale a turret by its crew count. Turrets and vehicles
+without that extension are unaffected. Each of the three is patched on its own, and a missing
+member only logs a warning. See [Vehicles](Vehicles).
 
 ## Dual Wield
 

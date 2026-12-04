@@ -390,6 +390,37 @@ when vanilla's calculation would otherwise put the capacity at or below zero (i.
 heart/lungs left), falls back to the gene's own `capMods` offset instead — the mechanism behind
 "this gene lets the pawn function without a heart/lungs at all."
 
+## On a Vehicle Framework turret or vehicle (`Vehicles.VehicleTurretDef` / `Vehicles.VehicleDef` `modExtensions`)
+
+### `DefModExtension_VehicleCrewEfficiency`
+
+```xml
+<li Class="Core40k.DefModExtension_VehicleCrewEfficiency">
+  <crewScope>Turret</crewScope> <!-- Turret (default) or Vehicle -->
+  <rotationSpeedFactorByCrew><points><li>(0, 0.5)</li><li>(2, 1)</li></points></rotationSpeedFactorByCrew>
+  <maxRangeFactorByCrew><points><li>(0, 0.5)</li><li>(2, 1)</li></points></maxRangeFactorByCrew>
+  <warmupFactorByCrew><points><li>(0, 2.5)</li><li>(1, 1)</li></points></warmupFactorByCrew>
+</li>
+```
+(1.7) Scales a turret's rotation speed, max range and warm-up by how many crew are manning it, so
+an under-crewed turret works worse instead of not at all. Does nothing without Vehicle Framework.
+See [Vehicles](Vehicles).
+
+## On a thing spawned by an explosion (`ThingDef.modExtensions`)
+
+### `DefModExtension_InheritInstigatorFaction`
+
+```xml
+<li Class="Core40k.DefModExtension_InheritInstigatorFaction"/>
+```
+(1.7) Put it on the ThingDef named in a projectile's or `CompProperties_Explosive`'s
+`preExplosionSpawnThingDef` / `postExplosionSpawnThingDef`. When an explosion spawns that thing it
+gets the faction of the explosion's instigator (for a projectile, whoever launched it), instead of
+spawning factionless. A mine scattered by a player's rocket belongs to the player; one from a
+raider's rocket belongs to the raiders. Nothing happens if the instigator has no faction or the
+thing cannot have one. Works through `Explosion.TrySpawnExplosionThing`, so it does not cover
+things spawned any other way.
+
 ## Other framework-wide stats
 
 Two generic `StatDef`s (`1.6/Defs/Stats/Stats_Pawns_General.xml`), not tied to any
