@@ -21,7 +21,10 @@ they've held each, and which limited-rank slots they occupy. The same comp also 
 prefer `Core40kPawnData.Of(pawn)` over `pawn.GetComp<CompRankInfo>()` — it caches the lookup per pawn.
 The rank tab (`ITab_RankSystem`,
 translation key `BEWH.Framework.RankSystem.RankTab`) only appears for pawns carrying this comp
-(or always, if `Core40kModSettings.alwaysShowRankTab` is enabled in dev/debug settings).
+(or always, if `Core40kModSettings.alwaysShowRankTab` is enabled in dev/debug settings). It shows
+for colonists and, since 1.2.142 (1.7), for slaves of the colony, so `slaveRank` ranks can be
+granted; prisoners don't get it. A slave can only take ranks that require a slave (`slaveRank`, or
+a `PawnRequirement_SlaveOfColony` in `<requirements>`); every other rank is unavailable to them.
 
 ## `RankCategoryDef` — a rank tree
 

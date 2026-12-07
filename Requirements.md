@@ -47,6 +47,7 @@ red when not. The header ends in ✓ when its section as a whole is met and a re
 | `PawnRequirement_Age` | `minAge`, `maxAge` (`-1` = no limit) | biological age in range |
 | `PawnRequirement_Gender` | `gender` | pawn has that gender |
 | `PawnRequirement_SlaveOfColony` | — | pawn is a slave of the colony |
+| `PawnRequirement_NotSlaveOfColony` (1.7) | — | pawn is not a slave of the colony; only listed in the tooltip when unmet. Every `RankDef` without a `PawnRequirement_SlaveOfColony` (or `slaveRank`) gets it automatically |
 | `PawnRequirement_IncompatibleRanks` | `ranks` | none of the ranks held |
 | `PawnRequirement_BodyType` | `bodyTypes` | the pawn's body type as worn is one of them (see below) |
 
