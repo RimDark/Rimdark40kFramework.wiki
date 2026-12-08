@@ -80,18 +80,19 @@ See [Upgrades and Work](Upgrades-and-Work) for what separates the Decoration and
 
 ### Previewing an item before it exists
 
-**(1.7)** The info card of any apparel `ThingDef` that resolves at least one tab gets a
+**(1.7)** The info card of any apparel or weapon `ThingDef` that resolves at least one tab (colouring
+alone is enough) gets a
 **Preview appearance** button (top right, next to "Show materials"). It opens the same dialog on a
-throwaway pawn wearing a fresh copy of the item, so players can look through the alternate forms,
+throwaway pawn wearing or holding a fresh copy of the item, so players can look through the alternate forms,
 colours and decorations before crafting it. There is nothing to set up per item.
 
 - Nothing chosen in the preview is kept, and it costs no work or resources. The dialog has Close
-  instead of Accept, and a **Body** button to switch the stand-in's body type.
+  instead of Accept, and for apparel a **Body** button to switch the stand-in's body type.
 - Requirements (research, genes, ranks, ...) and upgrade costs are not enforced in the preview, so
   every entry can be clicked.
 - The stand-in is a plain male baseliner: male body type, bald, no beard, tattoos or scars.
 - The item uses the stuff shown on the info card, or its default stuff.
-- Weapons have no preview yet.
+- Weapons open the weapon dialog, which shows the weapon itself rather than the pawn.
 
 ### The "customizable" icon
 
