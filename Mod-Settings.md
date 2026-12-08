@@ -1,6 +1,6 @@
 # Mod Settings
 
-`Core40kModSettings` (`ModSettings`), exposed through three tabs in the framework's own mod
+`Core40kModSettings` (`ModSettings`), exposed through tabs in the framework's own mod
 settings window (`Core40kMod` / `CoreMod`, under **Mod Options → RimDark 40k - Framework
 <version>**).
 
@@ -44,3 +44,83 @@ if (settings.notifyOnRankEligibility) { /* ... */ }
 ```
 `Core40kUtils.ModSettings` is a cached shortcut for the same call, already used throughout the
 framework's own drawing code.
+
+## Patch options tab (`PatchOperationToggle`) (1.6 and 1.7)
+
+A content mod can let the player switch XML patches on and off. Wrap the operations in a
+`Core40k.PatchOperationToggle`; it must be a top-level `<Operation>` of a patch file to be listed.
+
+```xml
+<Operation Class="Core40k.PatchOperationToggle">
+    <id>BEWH_MyMod_SomeOption</id>
+    <label>Do the thing</label>
+    <tooltip>What it changes. Requires a restart.</tooltip>
+    <defaultValue>False</defaultValue>
+    <category>BEWH_MyMod_OptionsGameplay</category>
+    <order>10</order>
+    <operations>
+        <li Class="PatchOperationReplace">
+            <!-- ... -->
+        </li>
+    </operations>
+</Operation>
+```
+
+| Field | Default | Effect |
+|---|---|---|
+| `id` | required | Key the player's choice is saved under (in the framework's settings, `patchToggles`). Must be unique across mods; never rename it |
+| `label` / `tooltip` | none | Checkbox text and hover text (plain text, not translation keys) |
+| `defaultValue` | `false` | State until the player changes it |
+| `category` | none | defName of a `Core40k.PatchToggleCategoryDef`; toggles without one are listed last, without a heading |
+| `order` | `0` | Position inside the category |
+| `operations` | none | Operations run, in order, while the toggle is on |
+| `legacyVefLabel` | none | The `<label>` the option had as a `VEF.PatchOperationToggableSequence`. The player's old choice is taken over the first time the option is seen |
+
+```xml
+<Core40k.PatchToggleCategoryDef>
+    <defName>BEWH_MyMod_OptionsGameplay</defName>
+    <label>Gameplay</label>
+    <order>10</order>
+</Core40k.PatchToggleCategoryDef>
+```
+
+Where the toggles show up:
+
+- A mod with a `CoreMod` settings window gets a **Patch options** tab after its own tabs, as long as its
+  `InitializeTabs` override calls `base.InitializeTabs()`.
+- A mod without one (XML-only) is listed on the framework's own **Patch options** tab, under a heading with the mod's name.
+
+### One of several (`PatchOperationToggleChoice`)
+
+Radio buttons: exactly one option's operations run. Each option is a `PatchOperationToggle` with its own `id`;
+the one with `<defaultValue>True</defaultValue>` is selected until the player picks another.
+
+```xml
+<Operation Class="Core40k.PatchOperationToggleChoice">
+    <label>Which lasgun is used</label>
+    <tooltip>Requires a restart.</tooltip>
+    <category>BEWH_MyMod_OptionsCompatibility</category>
+    <order>0</order>
+    <options>
+        <li Class="Core40k.PatchOperationToggle">
+            <id>BEWH_MyMod_Lasgun_Ours</id>
+            <label>Ours</label>
+            <defaultValue>True</defaultValue>
+            <operations> <!-- ... --> </operations>
+        </li>
+        <li Class="Core40k.PatchOperationToggle">
+            <id>BEWH_MyMod_Lasgun_Theirs</id>
+            <label>Theirs</label>
+            <operations> <!-- ... --> </operations>
+        </li>
+    </options>
+</Operation>
+```
+
+### Old Vanilla Expanded Framework choices
+
+The first time an option is seen with no saved choice, the framework looks for one made on VEF's pages:
+a ModSettingsFramework option with the same `id` (read from `ModSettingsFrameworkMod_Settings.xml`), then a
+toggable sequence named by `legacyVefLabel`. After that only the framework's own value is used.
+
+Changes apply after a restart. The tab does not depend on the Vanilla Expanded Framework's options page.

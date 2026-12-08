@@ -78,6 +78,40 @@ styling station. See [Pawn Body Colouring](Pawn-Body-Colouring).
 
 See [Upgrades and Work](Upgrades-and-Work) for what separates the Decoration and Upgrades tabs.
 
+### Previewing an item before it exists
+
+**(1.7)** The info card of any apparel `ThingDef` that resolves at least one tab gets a
+**Preview appearance** button (top right, next to "Show materials"). It opens the same dialog on a
+throwaway pawn wearing a fresh copy of the item, so players can look through the alternate forms,
+colours and decorations before crafting it. There is nothing to set up per item.
+
+- Nothing chosen in the preview is kept, and it costs no work or resources. The dialog has Close
+  instead of Accept, and a **Body** button to switch the stand-in's body type.
+- Requirements (research, genes, ranks, ...) and upgrade costs are not enforced in the preview, so
+  every entry can be clicked.
+- The stand-in is a plain male baseliner: male body type, bald, no beard, tattoos or scars.
+- The item uses the stuff shown on the info card, or its default stuff.
+- Weapons have no preview yet.
+
+### The "customizable" icon
+
+**(1.7)** Apparel and weapons that resolve at least one tab are marked with a small paint icon:
+
+- in a workbench's add-bill menu, in front of the info button,
+- on the bill's row in the bills tab, after its name,
+- in the bottom-left corner of a research project's node, when the project unlocks at least one such
+  item (by recipe or directly),
+- after the item's name in the "Unlocks" list of the selected research project.
+
+Hovering the icon shows "Customizable" (`BEWH.Framework.Customization.CustomizableTip`). Nothing to
+set up per item. `CustomizableMarker.IsCustomizable(thingDef)` /
+`IsCustomizable(researchProjectDef)` give the same answer from code. Mods that replace the vanilla
+bill menu or research screen will not show the icon there.
+
+From code: `CustomizationPreview.CanPreview(thingDef)` and `CustomizationPreview.Open(thingDef, stuff)`.
+`CustomizationPreview.IsStandIn(pawn)` tells a custom tab drawer or requirement that it is looking at
+the preview pawn.
+
 ### Adding your own tab
 
 ```xml
