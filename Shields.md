@@ -394,6 +394,9 @@ Give the shield its own render node with `Core40k.PawnRenderNodeWorker_Shield` a
   body facing south and west, and behind it facing north and east. Vanilla mirrors east and west
   **offsets** (set one and the other uses it with x flipped) but not layers, so east still needs
   its own layer. The numbers are placeholders; tune them to your texture.
+- The vanilla weapon node draws at layer 90 (-10 facing north). Keep a shield that sits in front of
+  the body at 89 or below so the weapon is drawn over it; at 90 the two tie and the shield can cover
+  the weapon.
 - `Core40k.PawnRenderNode_FlagEdit` only uses the framework's [multi-colour](Customization-Framework#multi-colour-recolouring)
   rendering (with masks and texture flags) when the def carries a `DefModExtension_TextureFlags`
   (an empty one is enough, as in the example) or when an
