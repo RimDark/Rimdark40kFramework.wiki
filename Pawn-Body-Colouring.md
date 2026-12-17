@@ -68,6 +68,8 @@ and uses `bodyGraphicData.maskPath` as the colour mask:
   `<maskPath>_north`, `_east`, `_south` with **no** `m`. Without a `maskPath`, they sit next to the
   texture as `<texPath>_northm`, `_eastm`, `_southm`. Pointing `maskPath` at the texture's own path
   loads the texture as its own mask, which paints the whole body a dark tint.
+- A separate `_west` texture (and its mask) must face the same way as `_east`. The game mirrors pawn bodies
+  facing west, and the paint dialog shows them mirrored too (since 1.2.147).
 - Vanilla's `Things/Pawn/Mechanoid/AllegianceOverlays/*` masks are single-channel. With those only
   the primary colour shows, on the area vanilla tints with the mech colour.
 - With the framework absent, vanilla uses the same `maskPath` for its `CutoutWithOverlay` mech
