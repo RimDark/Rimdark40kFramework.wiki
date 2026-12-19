@@ -17,14 +17,18 @@ Marine's chapter rank ladder, but is entirely generic — any pawn can carry it.
 
 `CompRankInfo` (`ThingComp`) is the runtime state: which `RankDef`s a pawn holds, how many days
 they've held each, and which limited-rank slots they occupy. The same comp also carries the pawn's
-[devotion](Devotion-System) state and [apparel set bonuses](Apparel-Set-Bonuses), so those systems need no second comp; in code that runs often,
-prefer `Core40kPawnData.Of(pawn)` over `pawn.GetComp<CompRankInfo>()` — it caches the lookup per pawn.
-The rank tab (`ITab_RankSystem`,
-translation key `BEWH.Framework.RankSystem.RankTab`) only appears for pawns carrying this comp
-(or always, if `Core40kModSettings.alwaysShowRankTab` is enabled in dev/debug settings). It shows
-for colonists and, since 1.2.142 (1.7), for slaves of the colony, so `slaveRank` ranks can be
-granted; prisoners don't get it. A slave can only take ranks that require a slave (`slaveRank`, or
-a `PawnRequirement_SlaveOfColony` in `<requirements>`); every other rank is unavailable to them.
+[devotion](Devotion-System) state and [apparel set bonuses](Apparel-Set-Bonuses), so those systems
+need no second comp. In code that runs often, prefer `Core40kPawnData.Of(pawn)` over
+`pawn.GetComp<CompRankInfo>()` — it caches the lookup per pawn.
+
+The rank tab (`ITab_RankSystem`, translation key `BEWH.Framework.RankSystem.RankTab`) only appears
+for pawns carrying this comp (or always, if `Core40kModSettings.alwaysShowRankTab` is enabled in
+dev/debug settings).
+
+- It shows for colonists and, on 1.7, for slaves of the colony, so `slaveRank` ranks can be
+  granted. Prisoners don't get it.
+- A slave can only take ranks that require a slave (`slaveRank`, or a
+  `PawnRequirement_SlaveOfColony` in `<requirements>`); every other rank is unavailable to them.
 
 ## `RankCategoryDef` — a rank tree
 
@@ -139,9 +143,14 @@ the link between the two trees, give it a [bridge](#bridges-between-categories-1
 ### Colony limits
 
 `colonyLimitOfRank` is a `Vector2`: `x` is a flat cap, `y` is "one more slot per `y` colonists".
-`(1, 0)` = exactly 1 in the colony ever; `(0, 10)` = uncapped base, +1 slot per 10 colonists;
-`(1, 10)` = 1 base slot, +1 more per 10 colonists. `GameComponent_RankInfo.CurrentAmountOfRank`
-is counted from the pawns themselves: every living pawn of the player faction that is not a prisoner
+
+| Value | Meaning |
+|---|---|
+| `(1, 0)` | exactly 1 in the colony ever |
+| `(0, 10)` | uncapped base, +1 slot per 10 colonists |
+| `(1, 10)` | 1 base slot, +1 more per 10 colonists |
+
+`GameComponent_RankInfo.CurrentAmountOfRank` is counted from the pawns themselves: every living pawn of the player faction that is not a prisoner
 or slave, wherever it is (maps, caravans, world, transporters), counts once for each limited rank it
 holds. Raiders, visitors, prisoners, slaves and pawns taken by another faction (mind control,
 kidnapping) take up no slot while in that state.
@@ -306,14 +315,20 @@ gene/hediff/trait-gated categories evaluate correctly):
 </PawnKindDef>
 ```
 
-Each entry: `rank` (fixed) or `rankOptions` (weighted random, used when `rank` is unset),
-`rankCategory` (auto-detected from the first category containing the rank if left unset),
-`includePrerequisites` (default `true` — also grants everything the rank requires, recursively;
-for a `rankRequirementsOneAmong` prerequisite the lowest-tier option is picked), `chance`
-(0–1 roll), `daysAsRank`, and `requireCategoryUnlocked` (default `true` — skip the entry if the
-pawn fails the category's own unlock gate). Ranks are granted lowest-tier first, so
-`pawn.story.Title` ends up reflecting the highest tier actually granted. Only player-faction
-pawns generated this way consume colony rank-limit slots.
+Each entry:
+
+| Field | Default | Meaning |
+|---|---|---|
+| `rank` | — | A fixed rank |
+| `rankOptions` | — | Weighted random pick, used when `rank` is unset |
+| `rankCategory` | auto | The category to grant it in. Left unset, the first category containing the rank |
+| `includePrerequisites` | `true` | Also grants everything the rank requires, recursively. For a `rankRequirementsOneAmong` prerequisite the lowest-tier option is picked |
+| `chance` | — | 0–1 roll for the entry |
+| `daysAsRank` | — | Backdates the rank by this many days |
+| `requireCategoryUnlocked` | `true` | Skip the entry if the pawn fails the category's own unlock gate |
+
+Ranks are granted lowest-tier first, so `pawn.story.Title` ends up reflecting the highest tier
+actually granted. Only player-faction pawns generated this way consume colony rank-limit slots.
 
 ## Resetting ranks
 
@@ -328,8 +343,8 @@ ability effect — see `CompAbilityEffect_ResetRanks` in
 The rank tab's tree has no scrollbars: drag empty space to move it, scroll to zoom (0.4x to 2x,
 around the cursor), and double-click empty space to fit it back in view. It opens fitted to the
 whole tree, between 0.75x and 1x; a tree too big to fit at 0.75x opens on its leftmost column, and
-the rest is a drag or scroll away. `displayPosition` is unchanged, and rows don't need to start at 0.
-Since 1.2.132 `x` may be negative too.
+the rest is a drag or scroll away. `displayPosition` is unchanged: rows don't need to start at 0,
+and `x` may be negative.
 
 Lines to `rankRequirementsOneAmong` prerequisites are dashed, since any one of them is enough. A
 one-among list with a single rank is a hard requirement and stays solid.

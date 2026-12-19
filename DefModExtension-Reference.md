@@ -14,6 +14,7 @@ your own equivalent.
   <criticalHitDamageMultiplier>1.5</criticalHitDamageMultiplier>
 </li>
 ```
+
 Prefixes `Thing.TakeDamage`: each hit from this weapon has `criticalHitChance` to have its damage
 amount multiplied before anything else processes it.
 
@@ -24,6 +25,7 @@ amount multiplied before anything else processes it.
   <neckTargetingChance>1</neckTargetingChance> <!-- 0-1 -->
 </li>
 ```
+
 Postfixes both `DamageWorker_Cut.ChooseHitPart` and `DamageWorker_AddInjury.ChooseHitPart`: when
 the weapon dealing damage carries this extension, re-rolls the hit location onto the neck with
 the given chance (unless it already landed there) — the mechanism behind "this weapon can
@@ -76,6 +78,7 @@ Read from the wielder's primary equipment, not `DamageInfo.Weapon`.
   <meleeAdjacentThreatsFirst>true</meleeAdjacentThreatsFirst>
 </li>
 ```
+
 For a ranged weapon that also has strong `tools`. Vanilla already melees adjacent enemies with a
 gun's tools while a pawn stands in combat; this extension extends that to explicit attack orders.
 Prefixes `Pawn.TryStartAttack`: if an active hostile pawn is adjacent (`meleeAdjacentThreatsFirst`,
@@ -119,6 +122,7 @@ then damage def).
   <maxFactor>10</maxFactor>
 </li>
 ```
+
 Prefixes `Thing.TakeDamage` (before `DefModExtension_CriticalHit`, so crits multiply the scaled hit):
 each hit's damage becomes `(base + sum of Offsets) * product of Factors`, clamped, before armor.
 Works for melee, ranged and explosions; explosions read the target stat per thing hit. Wielder is
@@ -135,6 +139,7 @@ Different from `Comp_ForceWeapon`, which adds a separate melee-only extra damage
   <requiredGene>BEWH_Gene_Astartes</requiredGene>
 </li>
 ```
+
 Put on the **apparel's** `ThingDef` (despite the gene-sounding name, this one lives on the item,
 not the gene) — postfixes `EquipmentUtility.CanEquip` so only pawns with the active gene can wear
 or wield it, with a translated refusal reason.
@@ -149,6 +154,7 @@ or wield it, with a translated refusal reason.
   </rotations>
 </li>
 ```
+
 Hides the wearer's head (and head tattoo) on the listed facings while the apparel is worn,
 like `hideBodyGraphic` on `DefModExtension_ForcesBodyType` does for the body. Postfixes
 `PawnRenderNodeWorker.GetGraphic` and swaps the head graphic for an empty one, so the head node
@@ -160,11 +166,12 @@ with hats hidden. Use it when a helmet is offset away from the head and the head
 
 ### `DefModExtension_IgnoreStuffColor`
 
-(1.6 and 1.7, since 1.2.124)
+**(1.6 and 1.7)**
 
 ```xml
 <li Class="Core40k.DefModExtension_IgnoreStuffColor" />
 ```
+
 Things made from stuff normally take the stuff's colour (steel turns them grey, gold yellow). A def
 with this extension is drawn untinted with every material it can be made from, including materials
 added by other mods. Use it on stuffable apparel, weapons or buildings whose textures are already
@@ -178,7 +185,7 @@ the stuff colour for their paint; this covers the rest (plain `Cutout` textures,
 
 ### `DefModExtension_FixedGenerationStuff`
 
-(1.6 and 1.7, since 1.2.124)
+**(1.6 and 1.7)**
 
 ```xml
 <li Class="Core40k.DefModExtension_FixedGenerationStuff" />   <!-- uses the def's defaultStuff -->
@@ -187,6 +194,7 @@ the stuff colour for their paint; this covers the rest (plain `Cutout` textures,
   <stuff>Plasteel</stuff>                                      <!-- or a specific stuff -->
 </li>
 ```
+
 For stuffable apparel and weapons. Generated pawns (raiders, faction and quest pawns, pawnkind
 `apparelRequired`, `specificApparelRequirements`, role apparel, pawnkind `weaponTags`) always get the
 item in this one stuff instead of a random one. Players can still craft it from any stuff it allows.
@@ -203,7 +211,7 @@ painted, stuffable items.
 
 ### Making an existing item stuffable
 
-(1.6 and 1.7, since 1.2.124; no extension needed)
+**(1.6 and 1.7)** No extension needed.
 
 Bills saved before an item became stuffable keep an ingredient filter that allows no stuff, so they
 never start and no material can be picked. When a save loads, the framework gives every bill whose
@@ -222,6 +230,7 @@ for bills. Items already in the save get the def's default stuff from vanilla, w
   <male>50</male> <!-- the two should sum to 100 -->
 </li>
 ```
+
 Postfixes `PawnGenerator.GenerateGenes`: if the pawn ends up with an active gene carrying this
 extension, rerolls `pawn.gender` using the given split — skipped entirely if any active gene on
 the pawn carries VEF's own `GeneExtension.forceFemale`/`forceMale` (that takes precedence).
@@ -235,6 +244,7 @@ the pawn carries VEF's own `GeneExtension.forceFemale`/`forceMale` (that takes p
   </qualityBoostLevel>
 </li>
 ```
+
 Postfixes `QualityUtility.GenerateQualityCreatedByPawn`: if the pawn has an active gene carrying
 this extension whose `qualityBoostLevel` mentions the relevant skill, bumps the rolled
 `QualityCategory` up by that many steps (summed across every qualifying gene), capped at Legendary.
@@ -246,6 +256,7 @@ this extension whose `qualityBoostLevel` mentions the relevant skill, bumps the 
   <addedWorldCarryCapacity>10</addedWorldCarryCapacity>
 </li>
 ```
+
 Flat bonus to world-map caravan carry capacity for pawns with the active gene
 (`HarmonyPatch_AddedWorldCarryCapacityPatch`). Not to be confused with VEF's own
 `VEF.Genes.GeneExtension` (a different type, from a different mod) referenced above.
@@ -257,6 +268,7 @@ Flat bonus to world-map caravan carry capacity for pawns with the active gene
   <presentOnBothParentsRequired>true</presentOnBothParentsRequired>
 </li>
 ```
+
 Controls whether this archite gene needs to be present on **both** biological parents to be
 inheritable by their child, rather than vanilla's usual one-parent-suffices archite inheritance
 (`HarmonyPatch_SpecificInheritableArchiteGenes`).
@@ -267,6 +279,7 @@ inheritable by their child, rather than vanilla's usual one-parent-suffices arch
 <!-- on the GeneDef -->
 <li Class="Core40k.DefModExtension_IgnoreMovespeedDecrease" />
 ```
+
 A pawn with an active gene carrying this extension ignores the **negative** `MoveSpeed`
 `equippedStatOffsets` of everything it wears - the mechanism behind "power armour does not slow
 this one down." A transpiler in `StatWorker.StatOffsetFromGear` replaces the penalty with `0`
@@ -303,6 +316,7 @@ See [Gene System](Gene-System#gene_disabledby) — pairs with `Gene_DisabledBy`.
   <!-- mustHaveRank / mustHaveGene / mustHaveTrait / mustHaveHediff / mustHaveResearch -->
 </li>
 ```
+
 Marks the gene as a customization slot that `GeneVariantDef`s can fill. See
 [Gene Customization](Gene-Customization#marking-a-gene-as-a-slot).
 
@@ -314,6 +328,7 @@ Marks the gene as a customization slot that `GeneVariantDef`s can fill. See
 <li Class="Core40k.DefModExtension_RequiresGene"><geneDef>BEWH_Gene_Astartes</geneDef></li>
 <li Class="Core40k.DefModExtension_RequiresHediff"><hediffDef>BEWH_Hediff_Implanted</hediffDef></li>
 ```
+
 Consumed by `Recipe_InstallImplantRequiringGene`/`Recipe_InstallImplantRequiringHediff` — see
 [Damage and Recipes](Damage-and-Recipes#implant-recipes).
 
@@ -322,6 +337,7 @@ Consumed by `Recipe_InstallImplantRequiringGene`/`Recipe_InstallImplantRequiring
 ```xml
 <li Class="Core40k.DefModExtension_DontPlaceProduct" />
 ```
+
 Marker extension (no fields). Prefixes `GenRecipe.MakeRecipeProducts` to return an empty result
 instead of spawning the recipe's normal product — for a recipe whose only purpose is its side
 effects (installing a hediff, consuming ingredients) with nothing that should land on the floor.
@@ -335,6 +351,7 @@ effects (installing a hediff, consuming ingredients) with nothing that should la
   </researchs>
 </li>
 ```
+
 Prefixes `RecipeDef.AvailableNow`: **retires** this recipe — makes it unavailable — once *any*
 listed research is finished. This is the opposite of a normal research lock: it's for a recipe
 that should disappear once a better one has been unlocked, not one gated behind research.
@@ -349,6 +366,7 @@ that should disappear once a better one has been unlocked, not one gated behind 
   <canBeRecruited>false</canBeRecruited>
 </li>
 ```
+
 On a `GeneDef`. Prefixes `InteractionWorker_EnslaveAttempt.Interacted`/
 `InteractionWorker_RecruitAttempt.Interacted`: blocks the attempt outright (with a translated
 letter) for any non-player-faction pawn carrying an active gene that sets the relevant flag false.
@@ -360,6 +378,7 @@ anyway).
 ```xml
 <li Class="Core40k.DefModExtension_UntradeablePawn" />
 ```
+
 Marker extension, put on a **`XenotypeDef`** (not the pawn/gene). Postfixes
 `StockGenerator_Slaves.GenerateThings` to filter any pawn of that xenotype out of slave-trader
 stock.
@@ -373,6 +392,7 @@ stock.
   <onlyApplyToPlayer>false</onlyApplyToPlayer>
 </li>
 ```
+
 On a `FactionDef`. Postfixes `Faction.TryMakeInitialRelationsWith`: forces the starting goodwill
 between this faction and whichever other faction it's first meeting to `initialGoodwill`.
 `applyToPlayer: false` (the default) skips setting it when one side is the player — set it `true`
@@ -384,6 +404,7 @@ If **both** factions in a meeting carry the extension, the instigating faction's
 ```xml
 <li Class="Core40k.DefModExtension_LostHeartSurvival" />
 ```
+
 Marker extensions, put on a `GeneDef` that also has a `capMods` entry for `BloodPumping` /
 `Breathing` respectively. Postfix `PawnCapacityWorker_BloodPumping`/`_Breathing.CalculateCapacityLevel`:
 when vanilla's calculation would otherwise put the capacity at or below zero (i.e. the pawn has no
@@ -402,7 +423,8 @@ heart/lungs left), falls back to the gene's own `capMods` offset instead — the
   <warmupFactorByCrew><points><li>(0, 2.5)</li><li>(1, 1)</li></points></warmupFactorByCrew>
 </li>
 ```
-(1.7) Scales a turret's rotation speed, max range and warm-up by how many crew are manning it, so
+
+**(1.7)** Scales a turret's rotation speed, max range and warm-up by how many crew are manning it, so
 an under-crewed turret works worse instead of not at all. Does nothing without Vehicle Framework.
 See [Vehicles](Vehicles).
 
@@ -413,7 +435,8 @@ See [Vehicles](Vehicles).
 ```xml
 <li Class="Core40k.DefModExtension_InheritInstigatorFaction"/>
 ```
-(1.7) Put it on the ThingDef named in a projectile's or `CompProperties_Explosive`'s
+
+**(1.7)** Put it on the ThingDef named in a projectile's or `CompProperties_Explosive`'s
 `preExplosionSpawnThingDef` / `postExplosionSpawnThingDef`. When an explosion spawns that thing it
 gets the faction of the explosion's instigator (for a projectile, whoever launched it), instead of
 spawning factionless. A mine scattered by a player's rocket belongs to the player; one from a

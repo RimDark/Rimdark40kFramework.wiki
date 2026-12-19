@@ -1,6 +1,6 @@
 # Pawn Body Colouring
 
-**(1.6, 1.7)** Mechs, animals and other non-humanlike pawns can have their body recoloured with the same
+**(1.6 and 1.7)** Mechs, animals and other non-humanlike pawns can have their body recoloured with the same
 three-colour system, masks and presets as apparel and weapons (see
 [Multi-colour recolouring](Customization-Framework#multi-colour-recolouring)). The player opens it
 from a **Paint** button on the pawn. It is free and applies instantly, with no styling station or work.
@@ -69,7 +69,7 @@ and uses `bodyGraphicData.maskPath` as the colour mask:
   texture as `<texPath>_northm`, `_eastm`, `_southm`. Pointing `maskPath` at the texture's own path
   loads the texture as its own mask, which paints the whole body a dark tint.
 - A separate `_west` texture (and its mask) must face the same way as `_east`. The game mirrors pawn bodies
-  facing west, and the paint dialog shows them mirrored too (since 1.2.147).
+  facing west, and the paint dialog shows them mirrored too.
 - Vanilla's `Things/Pawn/Mechanoid/AllegianceOverlays/*` masks are single-channel. With those only
   the primary colour shows, on the area vanilla tints with the mech colour.
 - With the framework absent, vanilla uses the same `maskPath` for its `CutoutWithOverlay` mech
@@ -103,10 +103,10 @@ with armour, so a mech can be painted to match its legion.
 
 ## Behaviour notes
 
-- The tab is `BEWH_PawnBodyColoring` (`PawnBodyColoringTab`, `targetKind` `Pawn`). Since 1.2.134,
-  `targetKind` `Any` only matches items, so the armour and weapon tabs never show up on a pawn.
-- Decoration and work/cost settings
-  ([Upgrades and Work](Upgrades-and-Work)) don't apply. Painting a pawn is always free and instant.
+- The tab is `BEWH_PawnBodyColoring` (`PawnBodyColoringTab`, `targetKind` `Pawn`). `targetKind`
+  `Any` only matches items, so the armour and weapon tabs never show up on a pawn.
+- Decoration and work/cost settings ([Upgrades and Work](Upgrades-and-Work)) don't apply. Painting
+  a pawn is always free and instant.
 - Changing the faction's mech colour later doesn't repaint pawns that already have this comp. Their
   colours are their own once set.
 - Enemy and generated pawns use the defaults (or their faction's mech colour). They don't pick

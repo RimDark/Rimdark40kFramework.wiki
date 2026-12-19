@@ -1,6 +1,6 @@
 # Equipment Repair
 
-> **RimWorld 1.6 and 1.7.** Repair is in both builds of the framework (in the 1.6 build since 1.2.118).
+> **RimWorld 1.6 and 1.7.** Repair is in both builds of the framework.
 
 Repair bills that restore damaged weapons and armour to full hit points at a work bench. The pawn
 brings the item and a share of its crafting materials to the bench, works on it, and the same item

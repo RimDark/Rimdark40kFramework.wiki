@@ -9,24 +9,28 @@
 * [Decorations](Decorations)
 * [Upgrades and Work](Upgrades-and-Work)
 
-**Systems**
+**Pawn systems**
 * [Rank System](Rank-System)
 * [Requirements](Requirements)
-* [Devotion System](Devotion-System)
-* [Changeable Ammo](Changeable-Ammo)
-* [Voidfaring System](Voidfaring-System)
-* [Vehicles](Vehicles)
+* [Devotion System](Devotion-System) *(WIP)*
 * [Gene System](Gene-System)
-* [Gene Customization](Gene-Customization)
+* [Gene Customization](Gene-Customization) *(WIP)*
+
+**Gear**
+* [Changeable Ammo](Changeable-Ammo)
 * [Shields](Shields)
 * [Apparel Set Bonuses](Apparel-Set-Bonuses)
-* [Artifact Weapons](Artifact-Weapons)
+* [Artifact Weapons](Artifact-Weapons) *(WIP)*
 * [Equipment Repair](Equipment-Repair)
+
+**World**
+* [Voidfaring System](Voidfaring-System)
+* [Vehicles](Vehicles)
 * [Persistent Quests](Persistent-Quests)
+
+**Reference**
 * [Comps and Abilities](Comps-and-Abilities)
 * [DefModExtension Reference](DefModExtension-Reference)
 * [Damage and Recipes](Damage-and-Recipes)
-
-**Reference**
 * [Mod Settings](Mod-Settings)
 * [Compatibility](Compatibility)

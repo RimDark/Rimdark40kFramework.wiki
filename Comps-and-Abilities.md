@@ -106,10 +106,15 @@ category is at or below the allowed demotion tier.
 ### `CompAbilityEffect_WaveAttack` (`CompProperties_AbilityWaveAttack`)
 
 A cone/line AoE that stuns and/or applies a hediff to every pawn caught in the shape — the effect
-behind things like a shockwave or breath weapon. Fields: `range`, `lineWidthEnd` (cone width at
-max range), `stunTicks`, `hediffDef` (+ `severity`, `replaceExisting`, `onlyBrain` to force it
-onto the brain specifically), `effecterDef` (visual, spawned via a pre-cast action 17 ticks before
-impact).
+behind things like a shockwave or breath weapon.
+
+| Field | Meaning |
+|---|---|
+| `range` | Length of the shape |
+| `lineWidthEnd` | Cone width at max range |
+| `stunTicks` | Stun applied to each pawn hit |
+| `hediffDef` | Hediff applied to each pawn hit, with `severity`, `replaceExisting`, and `onlyBrain` to force it onto the brain specifically |
+| `effecterDef` | Visual, spawned via a pre-cast action 17 ticks before impact |
 
 ### `CompAbilityEffect_ShieldBash` (`CompProperties_AbilityShieldBash`)
 
@@ -163,16 +168,21 @@ while selected.
 A `CompShield` subclass for apparel that should be able to carry a shield field without always
 having one. The field is dormant while the item's `EnergyShieldEnergyMax` is `0` — no absorption, no
 bubble, no gizmo — and switches on as soon as something raises that stat, typically a fitted
-decoration's `statOffsets`. The source has to be the item itself: either a positive
-`EnergyShieldEnergyMax` in the ThingDef's own `statBases`, or a positive offset on a decoration
-fitted to it — the stat has no `defaultBaseValue`, so the comp does not treat an unset stat as a
-field. Fitting or removing a decoration switches the field at once; any other change to the stat is
-picked up within 250 ticks (1.7, since 1.2.124). `blocksRangedWeapons` defaults to `false`, so the wearer shoots out of it.
-The bubble is a little larger than a shield belt's (`minDrawSize` 1.35, `maxDrawSize` 1.75) and, with
-`scaleWithVisualSize` (default `true`), is multiplied by the wearer's drawn size from VEF's render
-cache, so `VEF_BodySize_*` and `VEF_CosmeticBodySize_*` grow it along with the pawn; the hit flash
-and break burst scale the same way. Everything else (energy loss per damage, reset delay, the status
-gizmo) is vanilla `CompProperties_Shield`.
+decoration's `statOffsets`.
+
+- **The source has to be the item itself:** either a positive `EnergyShieldEnergyMax` in the
+  ThingDef's own `statBases`, or a positive offset on a decoration fitted to it. The stat has no
+  `defaultBaseValue`, so the comp does not treat an unset stat as a field.
+- **Switching:** fitting or removing a decoration switches the field at once; any other change to
+  the stat is picked up within 250 ticks (1.7).
+- **Shooting:** `blocksRangedWeapons` defaults to `false`, so the wearer shoots out of it.
+- **Bubble size:** a little larger than a shield belt's (`minDrawSize` 1.35, `maxDrawSize` 1.75).
+  With `scaleWithVisualSize` (default `true`) it is multiplied by the wearer's drawn size from VEF's
+  render cache, so `VEF_BodySize_*` and `VEF_CosmeticBodySize_*` grow it along with the pawn; the
+  hit flash and break burst scale the same way.
+
+Everything else (energy loss per damage, reset delay, the status gizmo) is vanilla
+`CompProperties_Shield`.
 
 ```xml
 <comps>
@@ -254,11 +264,12 @@ pawn happens to be in.
 ### `HediffComp_AutoInjector` (`HediffCompProperties_AutoInjector`)
 
 Applies `hediffToApply` the first time the carrier is downed (`triggerOnDowned`) or passes
-`triggerOnBloodLoss` severity, then waits `rearmDelayTicks` before it can fire again. Set
-`triggerOnBloodLoss` negative to trigger on downing alone. `ignoreDownedWhileAnesthetized`
-(default true) stops the downed trigger while the carrier has the anesthetic hediff, so surgery
-does not set it off; the blood loss trigger still works. `triggeredMessage` is an optional
-translation key, sent for player pawns only.
+`triggerOnBloodLoss` severity, then waits `rearmDelayTicks` before it can fire again.
+
+- Set `triggerOnBloodLoss` negative to trigger on downing alone.
+- `ignoreDownedWhileAnesthetized` (default `true`) stops the downed trigger while the carrier has
+  the anesthetic hediff, so surgery does not set it off; the blood loss trigger still works.
+- `triggeredMessage` is an optional translation key, sent for player pawns only.
 
 ## Map-wide hediff ability
 

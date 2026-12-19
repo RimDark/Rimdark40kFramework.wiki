@@ -104,8 +104,7 @@ a chassis expansion that makes room for two more. The item's info card shows the
 
 Abilities and hediffs from decorations are tied to the item being **worn**, not merely to the
 decoration being attached: they are granted when the item is equipped and taken back when it is
-unequipped. (Before this, abilities were handed out on attach and never removed on unequip, so they
-leaked onto the pawn permanently.)
+unequipped.
 
 Everything a decoration grants (vanilla abilities, VFE abilities, then hediffs) is listed under
 "Grants" in its tooltip and in the item's fitted report. On the decoration's info card it is one

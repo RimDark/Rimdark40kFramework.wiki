@@ -365,18 +365,18 @@ A blocked melee hit can stagger the attacker. All fields are on `CompProperties_
 | `counterBashMaxKnockbackBodySize` | `1.5` | As for the slam |
 
 Only melee hits from a pawn standing next to the wearer count, and only hits the shield actually
-blocks (not during the block cooldown). The counter lands on the
-next tick, because the block happens in the middle of the attacker's own swing. It uses the same
-code as the slam, with a "Shield bash" mote when `showBlockText` is on. A counter-bash can't
-trigger a counter-bash in return, so two shield wearers don't bounce them back and forth.
+blocks (not during the block cooldown). The counter lands on the next tick, because the block
+happens in the middle of the attacker's own swing. It uses the same code as the slam, with a
+"Shield bash" mote when `showBlockText` is on. A counter-bash can't trigger a counter-bash in
+return, so two shield wearers don't bounce them back and forth.
 
 ## Info card
 
 The shield's own info card has a **Shield** section listing its melee and ranged block chances,
 the front (only when not 100%), side and back factors, the front and back arc widths, the weapon-arm
 multiplier (only when not 1), its armour rating, the block cap, whether it blocks explosions, and its
-counter-bash chance (when set). Since 1.2.119 (1.7) the section also shows on the def's info card
-(crafting menu, research, trade), not only on a shield that already exists.
+counter-bash chance (when set). On 1.7 the section also shows on the def's info card (crafting menu,
+research, trade), not only on a shield that already exists.
 
 ## Rendering
 
@@ -415,19 +415,24 @@ shield has `CompProperties_MultiColor` and its render node has a `texPath`.
 
 - `ConfigErrors` at load: the comp is on something that isn't apparel or isn't on `BEWH_Shield`,
   arcs are negative or add up to more than 360, a block chance is outside 0–1, a zone factor is
-  negative, or the shield has
-  `tools` but no `CompProperties_Equippable`.
+  negative, or the shield has `tools` but no `CompProperties_Equippable`.
 - With **dev mode and god mode** on, select a pawn wearing a shield to see its zones drawn around
   it: green lines are the edges of the front, red the edges of the back, cyan points to the shield
   arm.
 
 ## Save compatibility
 
-Additive. The comp saves one value (the tick of the last block). Queued counter-bashes aren't
-saved; one pending when the game saves is dropped. Adding `CompProperties_Equippable` or
-`apparel.abilities` to a shield def that's already in a save is fine: the comp rebuilds the missing
-verb tracker on load, and vanilla adds apparel abilities on load. The "recently attacked" timer for combat visibility isn't saved, so after loading a save the shield of a pawn out of combat starts hidden. Adding a shield comp to a def
-that's already in a save is safe, and removing the content just removes the shields.
+Additive.
+
+- The comp saves one value (the tick of the last block).
+- Queued counter-bashes aren't saved; one pending when the game saves is dropped.
+- The "recently attacked" timer for combat visibility isn't saved, so after loading a save the
+  shield of a pawn out of combat starts hidden.
+- Adding `CompProperties_Equippable` or `apparel.abilities` to a shield def that's already in a
+  save is fine: the comp rebuilds the missing verb tracker on load, and vanilla adds apparel
+  abilities on load.
+- Adding a shield comp to a def that's already in a save is safe, and removing the content just
+  removes the shields.
 
 ## Code reference
 

@@ -1,11 +1,12 @@
 # Voidfaring System
 
 A small set of pawn `StatDef`s under the `BEWH_Voidfaring` stat category that boost a spacefaring
-vessel based on the **best** crew member standing aboard it — these do not stack between crew.
-Each stat is defined unconditionally (so submods and saves are stable whether or not the relevant
-expansion/mod is installed) but only does anything when its target system is present, and each
-is `hideAtValue`d so a pawn nobody ever granted it doesn't show a meaningless "0%" line on their
-stat card.
+vessel based on the **best** crew member standing aboard it. They do not stack between crew.
+
+- Each stat is defined unconditionally, so submods and saves are stable whether or not the relevant
+  expansion or mod is installed. It only does anything when its target system is present.
+- Each is `hideAtValue`d, so a pawn nobody ever granted it doesn't show a meaningless "0%" line on
+  their stat card.
 
 ## The stats
 

@@ -1,5 +1,9 @@
 # Gene Customization
 
+> **🚧 Work in progress / experimental.** This system works but is still being built, and no RimDark
+> content mod uses it yet. Def fields, class names and behaviour may still change between updates,
+> so expect to revisit your XML if you build on it now.
+
 The gene customization system lets a pawn's genes act as **slots** that the player fills with
 **variants** — a different look, a different stat block, or both — from a dedicated dialog, with
 **set bonuses** for wearing matching variants together. It is modelled on the daemon-prince

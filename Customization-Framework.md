@@ -72,7 +72,7 @@ The eight built-in `CustomizationTabDef`s (`1.6/Defs/Customization/Customization
 | `BEWH_WeaponUpgrades` | Weapon Upgrades | `WeaponUpgradeTab` | `CompWeaponDecoration` | an upgrade applies |
 | `BEWH_WeaponAlternateBaseForms` | Alternate base textures | `WeaponAlternateTextureTab` | `CompAlternateTexture` | an alternate form applies |
 
-**(1.6, 1.7)** A ninth tab, `BEWH_PawnBodyColoring` (`PawnBodyColoringTab`, requires
+**(1.6 and 1.7)** A ninth tab, `BEWH_PawnBodyColoring` (`PawnBodyColoringTab`, requires
 `CompMultiColorPawn`), paints mech and animal bodies. It opens from the pawn's Paint button, not a
 styling station. See [Pawn Body Colouring](Pawn-Body-Colouring).
 
@@ -80,11 +80,11 @@ See [Upgrades and Work](Upgrades-and-Work) for what separates the Decoration and
 
 ### Previewing an item before it exists
 
-**(1.7)** The info card of any apparel or weapon `ThingDef` that resolves at least one tab (colouring
-alone is enough) gets a
-**Preview appearance** button (top right, next to "Show materials"). It opens the same dialog on a
-throwaway pawn wearing or holding a fresh copy of the item, so players can look through the alternate forms,
-colours and decorations before crafting it. There is nothing to set up per item.
+**(1.7)** The info card of any apparel or weapon `ThingDef` that resolves at least one tab
+(colouring alone is enough) gets a **Preview appearance** button (top right, next to "Show
+materials"). It opens the same dialog on a throwaway pawn wearing or holding a fresh copy of the
+item, so players can look through the alternate forms, colours and decorations before crafting it.
+There is nothing to set up per item.
 
 - Nothing chosen in the preview is kept, and it costs no work or resources. The dialog has Close
   instead of Accept, and for apparel a **Body** button to switch the stand-in's body type.
@@ -93,6 +93,10 @@ colours and decorations before crafting it. There is nothing to set up per item.
 - The stand-in is a plain male baseliner: male body type, bald, no beard, tattoos or scars.
 - The item uses the stuff shown on the info card, or its default stuff.
 - Weapons open the weapon dialog, which shows the weapon itself rather than the pawn.
+
+From code: `CustomizationPreview.CanPreview(thingDef)` and
+`CustomizationPreview.Open(thingDef, stuff)`. `CustomizationPreview.IsStandIn(pawn)` tells a custom
+tab drawer or requirement that it is looking at the preview pawn.
 
 ### The "customizable" icon
 
@@ -105,13 +109,11 @@ colours and decorations before crafting it. There is nothing to set up per item.
 - after the item's name in the "Unlocks" list of the selected research project.
 
 Hovering the icon shows "Customizable" (`BEWH.Framework.Customization.CustomizableTip`). Nothing to
-set up per item. `CustomizableMarker.IsCustomizable(thingDef)` /
-`IsCustomizable(researchProjectDef)` give the same answer from code. Mods that replace the vanilla
-bill menu or research screen will not show the icon there.
+set up per item. Mods that replace the vanilla bill menu or research screen will not show the icon
+there.
 
-From code: `CustomizationPreview.CanPreview(thingDef)` and `CustomizationPreview.Open(thingDef, stuff)`.
-`CustomizationPreview.IsStandIn(pawn)` tells a custom tab drawer or requirement that it is looking at
-the preview pawn.
+From code: `CustomizableMarker.IsCustomizable(thingDef)` and `IsCustomizable(researchProjectDef)`
+give the same answer.
 
 ### Adding your own tab
 
@@ -131,11 +133,14 @@ the preview pawn.
 ```
 
 `requiredComps` matches subclasses too, so listing `Core40k.CompDecorativeBase` also matches
-`CompDecorative` and `CompWeaponDecoration`. `targetKind` exists because the armor and weapon
-Coloring tabs both require only `CompMultiColor` and are otherwise indistinguishable. Since 1.2.134 (1.6 and 1.7), `Any`
-matches items only and `Pawn` matches non-humanlike pawn races (see
-[Pawn Body Colouring](Pawn-Body-Colouring)). For a tab that
-also needs content to exist, subclass `CustomizationTabWorker` and override `AppliesTo`.
+`CompDecorative` and `CompWeaponDecoration`.
+
+`targetKind` exists because the armor and weapon Coloring tabs both require only `CompMultiColor`
+and are otherwise indistinguishable. `Any` matches items only, and `Pawn` matches non-humanlike pawn
+races (1.6 and 1.7, see [Pawn Body Colouring](Pawn-Body-Colouring)).
+
+For a tab that also needs content to exist, subclass `CustomizationTabWorker` and override
+`AppliesTo`.
 
 `AppliesTo` decides per `ThingDef` whether the tab is offered at all. To hide a tab while the dialog
 is open, override `IsVisible(pawn)` on the drawer. It is checked every frame, so it can follow
@@ -258,14 +263,20 @@ An alternate form honours the requirement fields it inherits (`mustHaveRank`, `m
 `mustHaveResearch`, …): while the pawn doesn't meet them it is greyed out with the reason in its
 tooltip and can't be selected. A form that is already selected stays selected.
 
-Selecting an alternate form: resets any `MaskDef` the item is currently using if that mask is in
-`incompatibleMaskDefs`; applies `newPrimaryColor`/`newSecondaryColor`/`newTertiaryColor` onto the
-item's `CompMultiColor` if present; removes any attached decorations incompatible with it (either
-listed in the alternate's own `incompatibleDecorations`, or any decoration flagged
-`isIncompatibleWithBaseTexture` when reverting to the default/no alternate form); and swaps in
-the `givesAbilities`/`givesVFEAbilities` and `givesHediffs` of the new form for those the *previous*
-selection granted. The selected form's abilities and hediffs are given to the wearer/holder when the
-item is equipped and taken away when it is unequipped.
+Selecting an alternate form:
+
+- resets any `MaskDef` the item is currently using if that mask is in `incompatibleMaskDefs`;
+- applies `newPrimaryColor`/`newSecondaryColor`/`newTertiaryColor` onto the item's `CompMultiColor`
+  if present;
+- removes any attached decorations incompatible with it (either listed in the alternate's own
+  `incompatibleDecorations`, or any decoration flagged `isIncompatibleWithBaseTexture` when
+  reverting to the default/no alternate form);
+- swaps in the `givesAbilities`/`givesVFEAbilities` and `givesHediffs` of the new form for those the
+  *previous* selection granted.
+
+The selected form's abilities and hediffs are given to the wearer/holder when the item is equipped
+and taken away when it is unequipped.
+
 Because `AlternateBaseFormDef` extends `DecorationDef`, an alternate form itself can carry
 `statOffsets`/`statFactors` — those surface under the `BEWH_AlternateTextureOffsets` /
 `BEWH_AlternateTextureFactors` stat categories on the item's info card. As with decorations, those
@@ -294,13 +305,16 @@ colours.
 ```
 
 `Core40kUtils.SetupCustomizationForPawn(pawn, setupMultiColor, setupDecoration)` reads the
-pawnkind's extension (falling back to the faction's) and, for each worn/equipped item: picks a
-`ColourPresetDef` whose `appliesTo` matches that item's defName (`TryMatch`), or the first
-`Default`-flagged preset otherwise, and applies it to `CompMultiColor`; and/or applies
-`extraDecorations`/`extraDecorationPreset` to `CompDecorative`. `CompDecorative.Notify_Equipped`
-calls this automatically (once per pawn, tracked by `pawnKindDefSetupDone`) the first time a pawn
-equips apparel carrying `CompDecorative` — you don't normally need to call it yourself unless
-you're spawning gear onto a pawn outside the normal equip path.
+pawnkind's extension (falling back to the faction's) and, for each worn/equipped item:
+
+- picks a `ColourPresetDef` whose `appliesTo` matches that item's defName (`TryMatch`), or the first
+  `Default`-flagged preset otherwise, and applies it to `CompMultiColor`;
+- and/or applies `extraDecorations`/`extraDecorationPreset` to `CompDecorative`.
+
+`CompDecorative.Notify_Equipped` calls this automatically (once per pawn, tracked by
+`pawnKindDefSetupDone`) the first time a pawn equips apparel carrying `CompDecorative`. You don't
+normally need to call it yourself unless you're spawning gear onto a pawn outside the normal equip
+path.
 
 ## Troubleshooting
 

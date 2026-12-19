@@ -121,15 +121,18 @@ instance — would otherwise count twice.
 To make a decoration raise an armour piece's protection, put the rating in `statOffsets`. It adds to
 that piece's own rating (shown on its info card), so it protects only the body parts the piece
 covers. A rating in `pawnStatOffsets` is natural armour instead: it applies to every body part, on
-top of whatever is worn. (1.7, since 1.2.124: before that, item `statOffsets` on decorations and
-alternate forms also reached the wearer, so armour decorations counted twice.) Note a factor cannot lift a stat whose base is `0`
-(`TerrorSource`, `ToxicResistance`, most resistances); those need an offset. Pawn requirements
-(`mustHaveRank`/`mustHaveGene`/`mustHaveGeneOneAmong`/`mustHaveTrait`/`mustHaveHediff`, plus
-`appliesToBodyTypes` on armor decorations) are re-checked whenever the item is equipped
-(`RemoveInvalidDecorations`, via `MeetsPawnRequirements`), so a decoration a pawn no longer
-qualifies for is stripped automatically rather than left silently attached. `mustHaveResearch` is
-not part of that check — see [Research gating](#research-gating). A decoration stripped that way costs no
-work, and its unlock is kept — refitting it once the pawn qualifies again is free.
+top of whatever is worn (1.7).
+
+Note a factor cannot lift a stat whose base is `0` (`TerrorSource`, `ToxicResistance`, most
+resistances); those need an offset.
+
+Pawn requirements (`mustHaveRank`/`mustHaveGene`/`mustHaveGeneOneAmong`/`mustHaveTrait`/
+`mustHaveHediff`, plus `appliesToBodyTypes` on armor decorations) are re-checked whenever the item
+is equipped (`RemoveInvalidDecorations`, via `MeetsPawnRequirements`), so a decoration a pawn no
+longer qualifies for is stripped automatically rather than left silently attached.
+`mustHaveResearch` is not part of that check — see [Research gating](#research-gating). A
+decoration stripped that way costs no work, and its unlock is kept — refitting it once the pawn
+qualifies again is free.
 
 A decoration that carries `statOffsets`, `statFactors`, `pawnStatOffsets`, `pawnStatFactors` or
 ability grants is automatically classed as an **upgrade** and moves to the Upgrades tab; see
@@ -175,28 +178,44 @@ decoration def type.
 (`BEWH_Deco_ShoulderPad_SkullTrophy` above has no `statOffsets` or abilities, so it stays on the
 Decoration tab. Add either and it moves to the Upgrades tab.)
 
-`ExtraDecorationDef`-only fields: `decorativeType` (comp property: `Body` or `Head`, controlling
-which `PawnRenderNode` it attaches to — see `PawnRenderNodeWorker_AttachmentExtraDecorationBody`/
-`...Head`), `drawInHeadSpace`, `decoSizeMatchesThingSize`, `defaultShowRotation` (which facings it
-renders on by default), and `appliesToBodyTypes` (restricts the decoration to specific
-`BodyTypeDef`s — checked against the pawn's body type, accounting for
-`DefModExtension_ForcesBodyType` on the worn apparel).
+Fields that only exist on armor decorations:
 
-A decoration only draws while the apparel it sits on draws. `PawnRenderNode_AttachmentExtraDecoration.HostApparelNodes`
-resolves (lazily, on first draw) every render node in the tree whose `apparel` is the decoration's host, and
-`PawnRenderNodeWorker_AttachmentExtraDecoration.HostApparelVisible` hides the decoration unless at least one of those
-nodes passes its own `Worker.CanDrawNow` and every `SubWorker.CanDrawNowSub`. That is the same check vanilla runs on the
-apparel node itself, so anything that hides a helmet or armour through its worker (hide-hat mods, hair-under-hat mods,
-"hats only on map", beds) hides its decorations with it. Apparel with no render node at all (no worn graphic) falls back
-to `PawnRenderNodeWorker_Apparel_Head.HeadgearVisible` for head decorations.
+| Field | Where | Meaning |
+|---|---|---|
+| `decorativeType` | comp property | `Body` or `Head`: which `PawnRenderNode` the decorations attach to (`PawnRenderNodeWorker_AttachmentExtraDecorationBody` / `...Head`) |
+| `drawInHeadSpace` | `ExtraDecorationDef` | Parents the decoration to the head node instead of the body, even on body armor |
+| `decoSizeMatchesThingSize` | `ExtraDecorationDef` | Still parsed, but not read by the 1.7 build |
+| `defaultShowRotation` | `ExtraDecorationDef` | Which facings it renders on by default |
+| `appliesToBodyTypes` | `ExtraDecorationDef` | Restricts the decoration to specific `BodyTypeDef`s, checked against the pawn's body type, accounting for `DefModExtension_ForcesBodyType` on the worn apparel |
+| `apparelSpecificDrawData` | `ExtraDecorationDef` | Per-armor placement, see [below](#per-armor-placement) |
 
-`apparelSpecificDrawData` (`Dictionary<string, DecorationDrawData>`, `ExtraDecorationDef` only) adds an
-offset, layer and scale per host armor defName on top of `drawData`, per facing, exactly like the
+There is also `PawnRenderNodeWorker_AttachmentShoulderPad` and
+`PawnRenderNodeWorker_AttachmentBackpack` for the two most common armor decoration slots.
+
+### When a decoration draws
+
+A decoration only draws while the apparel it sits on draws.
+`PawnRenderNode_AttachmentExtraDecoration.HostApparelNodes` resolves (lazily, on first draw) every
+render node in the tree whose `apparel` is the decoration's host, and
+`PawnRenderNodeWorker_AttachmentExtraDecoration.HostApparelVisible` hides the decoration unless at
+least one of those nodes passes its own `Worker.CanDrawNow` and every `SubWorker.CanDrawNowSub`.
+
+That is the same check vanilla runs on the apparel node itself, so anything that hides a helmet or
+armour through its worker (hide-hat mods, hair-under-hat mods, "hats only on map", beds) hides its
+decorations with it. Apparel with no render node at all (no worn graphic) falls back to
+`PawnRenderNodeWorker_Apparel_Head.HeadgearVisible` for head decorations.
+
+### Per-armor placement
+
+`apparelSpecificDrawData` (`Dictionary<string, DecorationDrawData>`, `ExtraDecorationDef` only) adds
+an offset, layer and scale per host armor defName on top of `drawData`, per facing, exactly like the
 per-item precision data. Use it when one decoration should sit differently on different armors
-without duplicating the def. Offsets add, layers add, scales multiply. The Debug copy button in the
-precision tab (dev mode) exports a ready-to-paste entry for the armor being edited, preceded by an XML
-comment naming the decoration the entry belongs on (for weapon decorations it exports a
-`weaponSpecificDrawData` entry keyed by the weapon's defName, with the same comment).
+without duplicating the def. Offsets add, layers add, scales multiply.
+
+The Debug copy button in the precision tab (dev mode) exports a ready-to-paste entry for the armor
+being edited, preceded by an XML comment naming the decoration the entry belongs on. For weapon
+decorations it exports a `weaponSpecificDrawData` entry keyed by the weapon's defName, with the same
+comment.
 
 ```xml
 <apparelSpecificDrawData>
@@ -212,9 +231,9 @@ comment naming the decoration the entry belongs on (for weapon decorations it ex
 
 ### Glowing decorations
 
-(1.7) `glowChannels` (`ExtraDecorationDef` only) lists the mask channels that can light up. `Colour`,
-`ColourTwo` and `ColourThree` are the mask's red, green and blue, so a decoration needs no extra textures:
-the areas its mask already paints are what glows.
+**(1.7)** `glowChannels` (`ExtraDecorationDef` only) lists the mask channels that can light up.
+`Colour`, `ColourTwo` and `ColourThree` are the mask's red, green and blue, so a decoration needs no
+extra textures: the areas its mask already paints are what glows.
 
 ```xml
 <glowChannels>
@@ -223,30 +242,28 @@ the areas its mask already paints are what glows.
 </glowChannels>
 ```
 
-A decoration with `glowChannels` gets a `Glow: On/Off` button under its icon in the Decoration tab. It starts
-off, is saved with the item (`DecorationSettings.GlowEnabled`, set through `CompDecorativeBase.SetDecorationGlow`)
-and is kept in presets. In a `DecorationPresetDef` entry, set it with `<glowEnabled>true</glowEnabled>`.
+A decoration with `glowChannels` gets a `Glow: On/Off` button under its icon in the Decoration tab.
+It starts off, is saved with the item (`DecorationSettings.GlowEnabled`, set through
+`CompDecorativeBase.SetDecorationGlow`) and is kept in presets. In a `DecorationPresetDef` entry,
+set it with `<glowEnabled>true</glowEnabled>`.
 
-While it is on, the lit channels stay bright in the dark. They are also drawn brighter than their painted colour,
-with a slightly whiter centre and a soft halo a few texels wide, so the glow still shows in daylight and in the
-customization preview (portraits have no light overlay). The halo stays inside the decoration's own texture
-area, so leave a few pixels of empty space around lit parts that sit at the edge of the texture.
+While it is on, the lit channels stay bright in the dark. They are also drawn brighter than their
+painted colour, with a slightly whiter centre and a soft halo a few texels wide, so the glow still
+shows in daylight and in the customization preview (portraits have no light overlay). The halo
+stays inside the decoration's own texture area, so leave a few pixels of empty space around lit
+parts that sit at the edge of the texture.
 
-The light overlay draws at render queue 3100, and a shader's queue covers its whole draw, so one shader cannot
-have part of a texture on each side of it. The decoration therefore draws twice: as normal, then again through
-`BEWH_GlowThreeColor` (queue 3150, `1.7/Shaders/BEWH_GlowThreeColor.frag.glsl`), which shows only the lit channels.
-Channels that are not lit reach the shader as `_DrawColor`/`_DrawColorTwo`/`_DrawColorThree` with zero alpha. The
-second draw is a render node on the same decoration with `isGlowPass` set, so it shares the flip, `drawData`,
-`apparelSpecificDrawData`, precision offsets and visibility. It also draws on outfit stands and on unworn armour.
+For light that isn't part of the painted art, such as a beam or a large glow, use a separate
+decoration with the `TransparentPostLight` shader instead.
 
-For light that isn't part of the painted art, such as a beam or a large glow, use a separate decoration with
-the `TransparentPostLight` shader instead.
-
-There is also `PawnRenderNodeWorker_AttachmentShoulderPad` and `PawnRenderNodeWorker_AttachmentBackpack`
-for the two most common armor decoration slots, and `Dialog_EditExtraDecorationPresets` /
-`ExtraDecorationPresetDef` / `DecorationPresetDef` for saving a set of attached decorations as a
-reusable named preset (also loadable from XML via `DefModExtension_PawnKindCustomization.extraDecorationPreset`,
-see [Customization Framework](Customization-Framework#applying-default-looks-per-pawnkindfaction)).
+**How it renders.** The light overlay draws at render queue 3100, and a shader's queue covers its
+whole draw, so one shader cannot have part of a texture on each side of it. The decoration
+therefore draws twice: as normal, then again through `BEWH_GlowThreeColor` (queue 3150,
+`1.7/Shaders/BEWH_GlowThreeColor.frag.glsl`), which shows only the lit channels. Channels that are
+not lit reach the shader as `_DrawColor`/`_DrawColorTwo`/`_DrawColorThree` with zero alpha. The
+second draw is a render node on the same decoration with `isGlowPass` set, so it shares the flip,
+`drawData`, `apparelSpecificDrawData`, precision offsets and visibility. It also draws on outfit
+stands and on unworn armour.
 
 ### Extra apparel layers
 
@@ -303,18 +320,20 @@ item with any extra layers shows **Additional layers** in the Apparel section of
 Framework armor that is not being worn is rendered by `GroundDecorationRenderer` instead of the
 vanilla item icon. By default the item shows its **worn south texture** in its current colours,
 with its decorations laid out exactly as on a pawn (positions, layers, flips and per-item draw
-data all carry over), scaled uniformly from the 1.5 pawn mesh to `groundDrawSize`. Spawned items
-are printed into the map mesh once (via `PostPrintOnto`) and only re-printed when the cell is
-dirtied, which every appearance change already does, so there is no per-frame cost; carried items
-draw per frame through `DrawAt`. UI icons are untouched and keep the `graphicData` icon. Outfit
-stands have their own renderer (`OutfitStandDecorationRenderer`) and are unaffected.
+data all carry over), scaled uniformly from the 1.5 pawn mesh to `groundDrawSize`.
+
+- Spawned items are printed into the map mesh once (via `PostPrintOnto`) and only re-printed when
+  the cell is dirtied, which every appearance change already does, so there is no per-frame cost.
+- Carried items draw per frame through `DrawAt`.
+- UI icons are untouched and keep the `graphicData` icon.
+- Outfit stands have their own renderer (`OutfitStandDecorationRenderer`) and are unaffected.
 
 `CompProperties_Decorative` fields for the unworn look:
 
 | Field | Default | Effect |
 |---|---|---|
 | `groundDrawSize` | `1.2` | Size, in cells, of the 1.5 pawn frame on the ground. Scales base, nodes and decorations together. |
-| `drawRenderNodesOnGround` | `false` | Also draws the armor's `PawnRenderNodeWorker` such as the frameworks backpack one. Do note that if the PawnRenderNodeWorker is not pawn null guarded it might throw errors |
+| `drawRenderNodesOnGround` | `false` | Also draws the armor's own render nodes, such as the framework's backpack one. A `PawnRenderNodeWorker` that doesn't guard against a null pawn may throw errors here. |
 | `useIconOnGround` | `false` | Keep the vanilla item icon and map decorations onto it proportionally instead. The icon is usually a different drawing from the worn texture, so expect to tune `groundDecorationOffset` (icon-space `Vector3`) and `groundDecorationScale` (`float`) per armor. |
 | `drawDecorationsOnGround` | `true` | Set `false` to draw the base look without decorations. |
 
@@ -441,10 +460,13 @@ Other fields: `disablesWeaponVerbs` (matches `VerbProperties.label`) and `disabl
 `ExtraDecorationPreset`/`ExtraDecorationPresetDef` both store a named set of decorations (with
 their colours/flip state/mask) that can be saved from the customization tab
 (`Dialog_EditExtraDecorationPresets`) and re-applied in one click, or assigned as a pawnkind's
-default via `DefModExtension_PawnKindCustomization.extraDecorationPreset`.
+default via `DefModExtension_PawnKindCustomization.extraDecorationPreset` (see
+[Customization Framework](Customization-Framework#applying-default-looks-per-pawnkindfaction)).
 
-A preset loaded by the player queues purchases for anything in it that isn't unlocked on that item
-yet, and the whole bill is confirmed on Accept. Decorations in it the pawn doesn't meet the
-requirements for (research included) are skipped, with one message listing them. A preset applied during pawn generation is always
-free. Presets replace the item's whole decoration set, cosmetic pieces and upgrades alike — unlike
-the per-tab **Remove All** button, which only clears what the tab it was pressed on is showing.
+- A preset loaded by the player queues purchases for anything in it that isn't unlocked on that
+  item yet, and the whole bill is confirmed on Accept.
+- Decorations in it the pawn doesn't meet the requirements for (research included) are skipped,
+  with one message listing them.
+- A preset applied during pawn generation is always free.
+- Presets replace the item's whole decoration set, cosmetic pieces and upgrades alike — unlike the
+  per-tab **Remove All** button, which only clears what the tab it was pressed on is showing.

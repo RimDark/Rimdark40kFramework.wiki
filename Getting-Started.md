@@ -39,8 +39,9 @@ so mod code keeps using them. For a 1.7 project:
   `UnityEngine.*Module` assemblies, which gives `CS0012: The type 'Rect' is defined in an assembly
   that is not referenced` and missing VEF `Rect` extensions such as `TakeTopPart`.
 
-`Rimdark40kFramework/1.7/Source/Core40k/Core40k.csproj` is set up this way and can be used as a template. Assemblies built for
-1.6 still load on 1.7 unchanged; Waylith redirects their Unity references at load time.
+`Rimdark40kFramework/1.7/Source/Core40k/Core40k.csproj` is set up this way and can be used as a
+template. Assemblies built for 1.6 still load on 1.7 unchanged; Waylith redirects their Unity
+references at load time.
 
 ## Where to go next
 

@@ -1,5 +1,9 @@
 # Artifact Weapons
 
+> **🚧 Work in progress / experimental.** This system works but is still being built, and no RimDark
+> content mod uses it yet. Def fields, class names and behaviour may still change between updates,
+> so expect to revisit your XML if you build on it now.
+
 A weapon that has earned a name. An artifact has a **kind** (relic, daemon weapon, xenos artefact),
 one or more **traits** that change the weapon and the pawn holding it, and a ladder of **stages**
 it climbs as it is used. It remembers every kill and every pawn who carried it.

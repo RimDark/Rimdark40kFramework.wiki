@@ -1,5 +1,10 @@
 # Devotion System
 
+> **🚧 Work in progress / experimental.** This system works but is still being built, and no RimDark
+> content mod uses it yet. Def fields, class names and behaviour may still change between updates,
+> so expect to revisit your XML if you build on it now. See
+> [Not yet in the framework](#not-yet-in-the-framework) for what is still missing.
+
 The devotion system tracks how far a pawn has fallen — or risen — in the service of a patron. It is a
 generic standing-and-tier framework: the framework ships the machinery and **no content**. Until a
 content mod adds creeds, nothing in the game changes. The first tenant is Chaos (Khorne, Nurgle,
@@ -45,9 +50,9 @@ can hold ranks can hold devotion. There is no new comp to add.
 | `tolerance` | `Exclusive`: a `Consensual` faith's creeds refuse to accrue on a pawn already devoted to a sibling creed. `Shared` / `Syncretic`: no such gate. |
 | `budget` | `Shared`: gaining standing in one creed drains its siblings according to the gaining creed's `bleed` list. `Independent`: creeds never interact. |
 | `polarity` | `Consensual`: `DevotionUtils.AddStanding` refuses positive gain unless the pawn already holds standing in that creed or holds nothing conflicting — a Sister does not become devout by standing near a chapel. `Unwilling`: standing can rise on anyone. |
-| `colonySmoothingPerDay` | How fast colony standing moves toward its target (see *Colony layer*). |
+| `colonySmoothingPerDay` | How fast colony standing moves toward its target (see [Colony layer](#colony-layer)). |
 | `focusToleranceCurveMax` | Caps the tolerance derived from colony focus. |
-| `opinions` | Baseline opinion entries toward **other faiths only** — see *Opinions*. |
+| `opinions` | Baseline opinion entries toward **other faiths only**. See [Opinions](#opinions--faith-baseline-creed-override). |
 
 ## `DevotionCreedDef`
 
@@ -77,10 +82,12 @@ can hold ranks can hold devotion. There is no new comp to add.
 </Core40k.DevotionCreedDef>
 ```
 
-`tiers` are sorted by `threshold` at load. The first tier must have a threshold above 0 and thresholds
-must be strictly ascending; both are `ConfigErrors`. `bleed` entries must point at creeds of the
-same faith and only do anything when the faith's `budget` is `Shared`. `opinions` entries may target
-a creed or a faith — see *Opinions*.
+- `tiers` are sorted by `threshold` at load. The first tier must have a threshold above 0 and
+  thresholds must be strictly ascending; both are `ConfigErrors`.
+- `bleed` entries must point at creeds of the same faith, and only do anything when the faith's
+  `budget` is `Shared`.
+- `opinions` entries may target a creed or a faith. See
+  [Opinions](#opinions--faith-baseline-creed-override).
 
 Decay runs for player pawns only (colonists on any map plus player caravans), on a 2500-tick cadence
 from `GameComponent_Devotion`. Non-player pawns never decay.
@@ -132,7 +139,7 @@ out reason)` removes a creed entirely and fails with a translated reason once th
   thought on it; no framework code needed.
 - `extraEffects` — `Core40k.DevotionTierEffect` subclasses with `Apply(pawn, creed, tier)`,
   `Remove(pawn, creed, tier)` and an optional `ExplanationFor(creed, tier)`, whose text is added
-  below the tier's `letterOnReach` letter (1.7, since 1.2.124). `Remove` also runs from
+  below the tier's `letterOnReach` letter (1.7). `Remove` also runs from
   `ClearAllDevotion` and from load reconciliation, so it must be safe on a tier that was never applied.
 - `DevotionUtils.TierChanged` — a static `event Action<Pawn, DevotionCreedDef, int from, int to>`
   raised after the payload diff. Subscribe from a `[StaticConstructorOnStartup]` class. Not raised
@@ -171,7 +178,7 @@ creed.
 
 The final value is `opinion + opinionPerHolderTier × (holderTier+1) + opinionPerTargetTier ×
 (targetTier+1)`. When both creeds belong to the **same faith** it is then multiplied by
-`1 − colony tolerance` (see below); cross-faith opinions are never softened by tolerance.
+`1 − colony tolerance` (see [Colony layer](#colony-layer)); cross-faith opinions are never softened by tolerance.
 
 ### How the thought works
 
@@ -194,7 +201,7 @@ system; with no creeds loaded its worker is a single static bool test per social
   is overall, `focus` is `highest creed / total` (1 = mono-creed, → 0 = evenly spread).
   `ToleranceFor(faith) = clamp01((1 − focus) × focusToleranceCurveMax)`; a syncretic colony softens
   same-faith rivalries, a mono-creed one does not.
-- **Consequence tracks** — see below.
+- **Consequence tracks** — see [`ConsequenceTrackDef`](#consequencetrackdef).
 - **Records** — `DevotionRecord` snapshots (pawn name, creed defName + label, tier, tick, outcome)
   that deliberately hold no pawn or def references, so they survive the pawn being discarded and the
   content mod being removed. `AddRecord` / `Records` are public for content to use (capstone
@@ -254,8 +261,8 @@ have several tracks and another mod can add one without patching the faith.
 </modExtensions>
 ```
 
-Standing is written directly (bypassing the `Consensual` gate), silently (no tier letters) and stamps the last-gain tick, so
-`decayDelayDays` applies from recruitment. Only player-faction pawns count toward colony standing, so
+Standing is written directly (bypassing the `Consensual` gate), silently (no tier letters), and
+stamps the last-gain tick, so `decayDelayDays` applies from recruitment. Only player-faction pawns count toward colony standing, so
 a Chosen champion in a raid changes nothing until they join.
 
 ## Code API
@@ -295,6 +302,10 @@ On the comp (`Core40kPawnData.Of(pawn)` is a cached `GetComp<CompRankInfo>` — 
 
 ## Not yet in the framework
 
-Work-tag disabling per tier, shrine/reliquary buildings that emit standing (`CompDevotionSource`),
-a capstone ritual outcome worker, and a devotion inspect tab. None of these block content from
-defining faiths, creeds, tiers, bleed, opinions and consequence tracks.
+- Work-tag disabling per tier
+- Shrine and reliquary buildings that emit standing (`CompDevotionSource`)
+- A capstone ritual outcome worker
+- A devotion inspect tab
+
+None of these block content from defining faiths, creeds, tiers, bleed, opinions and consequence
+tracks.

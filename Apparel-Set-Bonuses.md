@@ -1,9 +1,10 @@
 # Apparel Set Bonuses
 
 An `ApparelSetDef` names a group of specific apparel, and optionally weapons and decorations. A pawn
-wearing, wielding and having fitted enough pieces of it at once gets tiered rewards: stat offsets and factors, hediffs, and abilities (vanilla and VEF). Wear two
-pieces of a Terminator suit and get a little sharp armour; wear all three and move faster and gain
-a linked-systems hediff. Take a piece off and the bonus goes away.
+wearing, wielding and having fitted enough pieces of it at once gets tiered rewards: stat offsets
+and factors, hediffs, and abilities (vanilla and VEF). Wear two pieces of a Terminator suit and get
+a little sharp armour; wear all three and move faster and gain a linked-systems hediff. Take a
+piece off and the bonus goes away.
 
 It's the apparel version of [gene variant set bonuses](Gene-Customization#genevariantsetdef--set-bonuses).
 Apparel set tiers (`ApparelSetTier`) have every gene set tier field plus a few weapon-related ones.
@@ -208,21 +209,25 @@ spawn or when a pawn is generated wearing the set, and losing a tier is silent.
 
 ## Debugging
 
-`ConfigErrors` at load: the set has no pieces, weapon pieces or decorations; a null piece, a piece
-that isn't apparel, or the same piece twice; a weapon piece with neither `weapons` nor
-`weaponTags`, or a listed weapon that isn't a weapon; a null or duplicate decoration; a tier whose
-`requiredCount` is below 1 or above the total number of pieces; `requiresWeapon` or `verbModifier`
-on a set without weapon pieces; a `requiredDecorations` entry not listed in `decorations`.
+`ConfigErrors` at load:
+
+- the set has no pieces, weapon pieces or decorations;
+- a null piece, a piece that isn't apparel, or the same piece twice;
+- a weapon piece with neither `weapons` nor `weaponTags`, or a listed weapon that isn't a weapon;
+- a null or duplicate decoration;
+- a tier whose `requiredCount` is below 1 or above the total number of pieces;
+- `requiresWeapon` or `verbModifier` on a set without weapon pieces;
+- a `requiredDecorations` entry not listed in `decorations`.
 
 A weapon piece whose weapons and tags match nothing loaded logs a warning at startup, since the mod
 with those weapons may simply not be active.
 
 ## Save compatibility
 
-Nothing is saved; the active sets are rebuilt from what each pawn wears and has equipped. Adding sets to an existing
-save is safe: pawns already wearing a full set get their bonus when the save loads. If a content
-mod's sets are removed, the framework stops managing their hediffs and abilities; normally the
-mod's hediff and ability defs are gone too and RimWorld drops them on load.
+Nothing is saved; the active sets are rebuilt from what each pawn wears and has equipped. Adding
+sets to an existing save is safe: pawns already wearing a full set get their bonus when the save
+loads. If a content mod's sets are removed, the framework stops managing their hediffs and
+abilities; normally the mod's hediff and ability defs are gone too and RimWorld drops them on load.
 
 ## Code reference
 

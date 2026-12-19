@@ -9,7 +9,7 @@ settings window (`Core40kMod` / `CoreMod`, under **Mod Options → RimDark 40k -
 | Setting | Field | Default | Effect |
 |---|---|---|---|
 | Confirm rank unlock | `confirmRankUnlock` | `false` | Adds a confirmation dialog before manually unlocking a rank from the rank tab |
-| Notify on rank eligibility | `notifyOnRankEligibility` | `true` | Toggles the [rank eligibility messages](Rank-System#eligibility-notifications) |
+| Notify on rank eligibility | `notifyOnRankEligibility` | `true` | Toggles the [rank eligibility messages](Rank-System) |
 | Notify on gene variant availability | `notifyOnGeneVariantAvailability` | `true` | Toggles the [gene variant availability messages](Gene-Customization#notifications) |
 | Always show worn shields | `alwaysShowShields` | `false` | When off, worn [shields](Shields#rendering) are only drawn while the wearer is drafted, fighting or was recently attacked |
 | Repair cost | `repairCostFactor` | `0.5` | Share of an item's crafting cost a full [repair](Equipment-Repair#cost) uses, 0–200% in 5% steps, with a reset button. At 0% repairs are free |
@@ -24,7 +24,7 @@ settings window (`Core40kMod` / `CoreMod`, under **Mod Options → RimDark 40k -
 | Decorations and upgrades cost materials | `decorationCostEnabled` | `true` | When off, nothing is ever charged and nothing reads as locked. Work still applies. |
 | Show decorations on unequipped armour and weapons | `showDecorationsOnGround` | `true` | Renders framework armor and weapons on the ground, on shelves and while carried with their colours and decorations (see [Decorations](Decorations#unequipped-armor-ground-shelves-carried)). Toggling re-prints all maps immediately. |
 | Work for a colour or texture change | `appearanceChangeWorkAmount` | `200` | Flat work for any colour/mask/base-texture change, charged once per item |
-| Minimum work for any change | `minimumWorkAmount` | `200` | Floor for any visit to the station that changed anything |
+| Minimum work for any change | `minimumWorkAmount` | `50` | Floor for any visit to the station that changed anything |
 
 The work and cost switches are **independent** — turning work off does not make upgrades free, and
 turning cost off does not make them instant. See [Upgrades and Work](Upgrades-and-Work#mod-settings)
@@ -42,13 +42,15 @@ for what each combination does.
 var settings = LoadedModManager.GetMod<Core40kMod>().GetSettings<Core40kModSettings>();
 if (settings.notifyOnRankEligibility) { /* ... */ }
 ```
+
 `Core40kUtils.ModSettings` is a cached shortcut for the same call, already used throughout the
 framework's own drawing code.
 
-## Patch options tab (`PatchOperationToggle`) (1.6 and 1.7)
+## Patch options tab (`PatchOperationToggle`)
 
-A content mod can let the player switch XML patches on and off. Wrap the operations in a
-`Core40k.PatchOperationToggle`; it must be a top-level `<Operation>` of a patch file to be listed.
+**(1.6 and 1.7)** A content mod can let the player switch XML patches on and off. Wrap the
+operations in a `Core40k.PatchOperationToggle`; it must be a top-level `<Operation>` of a patch file
+to be listed.
 
 ```xml
 <Operation Class="Core40k.PatchOperationToggle">
@@ -86,14 +88,19 @@ A content mod can let the player switch XML patches on and off. Wrap the operati
 
 Where the toggles show up:
 
-- A mod with a `CoreMod` settings window gets a **Patch options** tab after its own tabs, as long as its
-  `InitializeTabs` override calls `base.InitializeTabs()`.
-- A mod without one (XML-only) is listed on the framework's own **Patch options** tab, under a heading with the mod's name.
+- A mod with a `CoreMod` settings window gets a **Patch options** tab after its own tabs, as long
+  as its `InitializeTabs` override calls `base.InitializeTabs()`.
+- A mod without one (XML-only) is listed on the framework's own **Patch options** tab, under a
+  heading with the mod's name.
+
+Changes apply after a restart. The tab does not depend on the Vanilla Expanded Framework's options
+page.
 
 ### One of several (`PatchOperationToggleChoice`)
 
-Radio buttons: exactly one option's operations run. Each option is a `PatchOperationToggle` with its own `id`;
-the one with `<defaultValue>True</defaultValue>` is selected until the player picks another.
+Radio buttons: exactly one option's operations run. Each option is a `PatchOperationToggle` with its
+own `id`; the one with `<defaultValue>True</defaultValue>` is selected until the player picks
+another.
 
 ```xml
 <Operation Class="Core40k.PatchOperationToggleChoice">
@@ -119,8 +126,7 @@ the one with `<defaultValue>True</defaultValue>` is selected until the player pi
 
 ### Old Vanilla Expanded Framework choices
 
-The first time an option is seen with no saved choice, the framework looks for one made on VEF's pages:
-a ModSettingsFramework option with the same `id` (read from `ModSettingsFrameworkMod_Settings.xml`), then a
-toggable sequence named by `legacyVefLabel`. After that only the framework's own value is used.
-
-Changes apply after a restart. The tab does not depend on the Vanilla Expanded Framework's options page.
+The first time an option is seen with no saved choice, the framework looks for one made on VEF's
+pages: a ModSettingsFramework option with the same `id` (read from
+`ModSettingsFrameworkMod_Settings.xml`), then a toggable sequence named by `legacyVefLabel`. After
+that only the framework's own value is used.
