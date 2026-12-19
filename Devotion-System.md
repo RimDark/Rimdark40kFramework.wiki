@@ -3,7 +3,6 @@
 > **🚧 Work in progress / experimental.** This system works but is still being built, and no RimDark
 > content mod uses it yet. Def fields, class names and behaviour may still change between updates,
 > so expect to revisit your XML if you build on it now. See
-> [Not yet in the framework](#not-yet-in-the-framework) for what is still missing.
 
 The devotion system tracks how far a pawn has fallen — or risen — in the service of a patron. It is a
 generic standing-and-tier framework: the framework ships the machinery and **no content**. Until a
@@ -299,13 +298,3 @@ On the comp (`Core40kPawnData.Of(pawn)` is a cached `GetComp<CompRankInfo>` — 
 - Changing a tier's threshold between versions is safe: on load the applied tier is reconciled
   against saved standing, payloads are applied or removed to match, with no letters and no
   `TierChanged` event. Saved standing is first clamped up to the irreversible floor.
-
-## Not yet in the framework
-
-- Work-tag disabling per tier
-- Shrine and reliquary buildings that emit standing (`CompDevotionSource`)
-- A capstone ritual outcome worker
-- A devotion inspect tab
-
-None of these block content from defining faiths, creeds, tiers, bleed, opinions and consequence
-tracks.
