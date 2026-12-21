@@ -140,9 +140,9 @@ instead.
   `PawnRenderNodeWorker_AttachmentBody`. `drawSize` scales the mesh; `overrideMeshSize` replaces it.
   `workerClass` overrides the worker.
 - Textures follow the usual `_north/_east/_south/_west` convention. A colourable variant's mask is
-  looked up at **`<texPath>_mask_north.png`** etc. — the same convention as
-  [decorations](Decorations), and no trailing `m` (that suffix is only used by vanilla when no mask
-  path is given). A `MaskDef` chosen in the dialog replaces the mask path and shader.
+  looked up at **`<texPath>_northm.png`** etc. (1.7), the vanilla naming and the same as
+  [decorations](Decorations#textures-and-masks). The older `<texPath>_mask_north.png` still works,
+  and is the only one 1.6 reads. A `MaskDef` chosen in the dialog replaces the mask path and shader.
 - `shaderType` defaults to `BEWH_CutoutThreeColor`. A variant that should not be tinted at all can
   use vanilla `Cutout`.
 - `useBodyType` resolves body-typed texture paths through `BodyTypeUtils`, as decorations do.

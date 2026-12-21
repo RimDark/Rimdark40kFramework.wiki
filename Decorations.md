@@ -127,7 +127,7 @@ Note a factor cannot lift a stat whose base is `0` (`TerrorSource`, `ToxicResist
 resistances); those need an offset.
 
 Pawn requirements (`mustHaveRank`/`mustHaveGene`/`mustHaveGeneOneAmong`/`mustHaveTrait`/
-`mustHaveHediff`, plus `appliesToBodyTypes` on armor decorations) are re-checked whenever the item
+`mustHaveHediff`, plus anything in `requirements`) are re-checked whenever the item
 is equipped (`RemoveInvalidDecorations`, via `MeetsPawnRequirements`), so a decoration a pawn no
 longer qualifies for is stripped automatically rather than left silently attached.
 `mustHaveResearch` is not part of that check — see [Research gating](#research-gating). A
@@ -168,10 +168,6 @@ decoration def type.
   <mustHaveRank>
     <li>BEWH_Rank_Sergeant</li>
   </mustHaveRank>
-  <appliesToBodyTypes> <!-- Extra field on ExtraDecorationDef, not the shared DecorationDef -->
-    <li>Male</li>
-    <li>Hulk</li>
-  </appliesToBodyTypes>
 </Core40k.ExtraDecorationDef>
 ```
 
@@ -186,11 +182,43 @@ Fields that only exist on armor decorations:
 | `drawInHeadSpace` | `ExtraDecorationDef` | Parents the decoration to the head node instead of the body, even on body armor |
 | `decoSizeMatchesThingSize` | `ExtraDecorationDef` | Still parsed, but not read by the 1.7 build |
 | `defaultShowRotation` | `ExtraDecorationDef` | Which facings it renders on by default |
-| `appliesToBodyTypes` | `ExtraDecorationDef` | Restricts the decoration to specific `BodyTypeDef`s, checked against the pawn's body type, accounting for `DefModExtension_ForcesBodyType` on the worn apparel |
+| `appliesToBodyTypes` | `ExtraDecorationDef` | The body types the decoration has textures for. Rarely needed on 1.7 and restricts nothing, see [Textures and masks](#textures-and-masks) |
 | `apparelSpecificDrawData` | `ExtraDecorationDef` | Per-armor placement, see [below](#per-armor-placement) |
 
 There is also `PawnRenderNodeWorker_AttachmentShoulderPad` and
 `PawnRenderNodeWorker_AttachmentBackpack` for the two most common armor decoration slots.
+
+### Textures and masks
+
+Facings follow the usual `_north`/`_east`/`_south`/`_west` convention on `drawnTextureIconPath`:
+
+| Texture | File name |
+|---|---|
+| Same for every body | `SkullTrophy_south.png` |
+| Per body type | `SkullTrophy_Male_south.png`, `SkullTrophy_Hulk_south.png`, ... |
+| Default mask (1.7) | The texture's name plus `m`: `SkullTrophy_southm.png`, `SkullTrophy_Hulk_southm.png` |
+| Default mask, older name (1.6 and 1.7) | `SkullTrophy_mask_south.png`, `SkullTrophy_Hulk_mask_south.png` |
+
+- (1.7) Body-typed textures are detected on `Body` armor when there is no plain `SkullTrophy_south`
+  art. A body type without its own art uses the closest one that has some. A single
+  `SkullTrophy.png` next to them is ignored.
+- `appliesToBodyTypes` lists the body types with art by hand. It is needed on 1.6, which detects
+  nothing, and on 1.7 when a decoration has both plain and body-typed art. It does not limit who can
+  wear the decoration (1.7); for that, use `PawnRequirement_BodyType` in
+  [`requirements`](Requirements).
+- (1.7) If both mask names exist, the older `_mask` one is used. Art that 1.6 also loads must use the
+  older name. A `MaskDef`'s `maskPath` never gets an `m`: `<maskPath>_south.png`.
+
+```xml
+<requirements>
+  <li Class="Core40k.PawnRequirement_BodyType">
+    <bodyTypes>
+      <li>Male</li>
+      <li>Hulk</li>
+    </bodyTypes>
+  </li>
+</requirements>
+```
 
 ### When a decoration draws
 

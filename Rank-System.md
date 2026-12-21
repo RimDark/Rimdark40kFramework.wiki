@@ -99,7 +99,7 @@ the link between the two trees, give it a [bridge](#bridges-between-categories-1
   </requiredSkills>
   <requiredGenesAll><li>BEWH_Gene_Astartes</li></requiredGenesAll>
   <requiredTraitsOneAmong>
-    <li><traitDef>Bloodlust</traitDef><degree>0</degree></li>
+    <Bloodlust>0</Bloodlust> <!-- <TraitDef>degree</TraitDef> -->
   </requiredTraitsOneAmong>
   <incompatibleRanks><li>BEWH_Rank_Chaplain</li></incompatibleRanks>
 
@@ -120,11 +120,14 @@ the link between the two trees, give it a [bridge](#bridges-between-categories-1
   <statFactors><MoveSpeed>1.1</MoveSpeed></statFactors>
   <givesAbilities><li>BEWH_Ability_RallyCry</li></givesAbilities>
   <givesHediffs>
-    <li><hediffDef>BEWH_Hediff_VeteranScars</hediffDef><initialSeverity>1</initialSeverity></li>
+    <!-- The element name is the HediffDef. bodyPartDef is optional; initialSeverity defaults to 0, so set it -->
+    <BEWH_Hediff_VeteranScars>
+      <initialSeverity>1</initialSeverity>
+    </BEWH_Hediff_VeteranScars>
   </givesHediffs>
   <recreationFromSkills><li>Melee</li></recreationFromSkills> <!-- training counts as recreation -->
   <givesPassions>
-    <li><skill>Melee</skill><type>AddOneLevel</type></li> <!-- or DropAll -->
+    <li><skill>Melee</skill><modType>AddOneLevel</modType></li> <!-- or DropAll -->
   </givesPassions>
   <removeRanksOnUnlock><li>BEWH_Rank_Neophyte</li></removeRanksOnUnlock>
   <customEffectDescriptions>
@@ -239,7 +242,7 @@ list of requirement classes. At load time the `givesX` fields become effects, an
 |---|---|---|
 | `RankEffect_Stats` | `statOffsets`, `statFactors` | `statOffsets`, `statFactors` |
 | `RankEffect_Abilities` | `abilities`, `vfeAbilities` | `givesAbilities`, `givesVFEAbilities` |
-| `RankEffect_Hediffs` | `hediffs` (`hediffDef`, `bodyPartDef`, `initialSeverity`) | `givesHediffs` |
+| `RankEffect_Hediffs` | `hediffs` (`<HediffDef>` elements holding `bodyPartDef`, `initialSeverity`) | `givesHediffs` |
 | `RankEffect_RecreationFromSkills` | `skills` | `recreationFromSkills` |
 | `RankEffect_Passions` | `passions` | `givesPassions` |
 | `RankEffect_RemoveRanks` | `ranks` | `removeRanksOnUnlock` (always applied after the others) |

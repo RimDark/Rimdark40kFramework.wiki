@@ -6,7 +6,7 @@ Everything in the framework that gates content on a pawn uses the same requireme
 |---|---|---|
 | `RankDef` | `<requirements>` | `requiredSkills`, `requiredTraitsAll/OneAmong`, `requiredTitlesAll/OneAmong`, `requiredGenesAll/OneAmong`, `requiredHediffsAll/OneAmong`, `requiredAgeRange`, `requiredGender`, `slaveRank`, `incompatibleRanks` |
 | `RankCategoryDef` | `<unlockRequirements>`, `<lockRequirements>` | `unlockedByGene/Hediff/Trait/Title`, `lockedByGene/Hediff/Trait/Title` |
-| `DecorationDef` (and `ExtraDecorationDef`, `AlternateBaseFormDef`) | `<requirements>` | `mustHaveRank`, `mustHaveGene`, `mustHaveGeneOneAmong`, `mustHaveTrait`, `mustHaveHediff`, `mustHaveResearch`; on armour decorations also `appliesToBodyTypes` |
+| `DecorationDef` (and `ExtraDecorationDef`, `AlternateBaseFormDef`) | `<requirements>` | `mustHaveRank`, `mustHaveGene`, `mustHaveGeneOneAmong`, `mustHaveTrait`, `mustHaveHediff`, `mustHaveResearch` |
 | `GeneVariantDef` | `<requirements>` | the same `mustHave` fields |
 | `DefModExtension_CustomizableGene` | `<requirements>` | the same `mustHave` fields |
 | `ArtifactKindDef.wielderRequirements`, `ArtifactTraitDef.requirements`, `ArtifactCondition_WielderRequirements.requirements` | `<extra>` inside the block | the same `mustHave` fields inside the block |
@@ -39,7 +39,7 @@ red when not. The header ends in ✓ when its section as a whole is met and a re
 |---|---|---|
 | `PawnRequirement_Skills` | `skills` (see [Skills](#skills)), `oneAmong`, `minCount`, `useSum`, `sumMin`, `sumMax` | skills within their levels, or their summed levels within `sumMin`–`sumMax` |
 | `PawnRequirement_Ranks` | `ranks` (`<BEWH_Rank_Sergeant>30</BEWH_Rank_Sergeant>`, days; `0` = just held), `oneAmong` | ranks held (for `daysAs` days, scaled by `BEWH_RankLearningFactor`). Entries whose rank isn't loaded are skipped (1.7) |
-| `PawnRequirement_Traits` | `traits` (`traitDef` + `degree`), `oneAmong` | traits present |
+| `PawnRequirement_Traits` | `traits` (`<Nerves>2</Nerves>`: trait and degree; `<Bloodlust/>` = degree 0), `oneAmong` | traits present |
 | `PawnRequirement_Titles` | `titles` (see [Rank System](Rank-System#title-requirements-royalty)), `oneAmong` | titles held; ignored without Royalty |
 | `PawnRequirement_Genes` | `genes`, `oneAmong`, `passWithoutGeneTracker` | genes active |
 | `PawnRequirement_Hediffs` | `hediffs`, `oneAmong` | hediffs present |
@@ -60,9 +60,12 @@ red when not. The header ends in ✓ when its section as a whole is met and a re
 - `PawnRequirement_Genes`: a pawn without a gene tracker has none of the genes. With
   `passWithoutGeneTracker` set, "all" passes for such a pawn instead (and "one among" still fails),
   which is how the `RankDef` gene fields have always behaved; the fields set it for you.
-- `PawnRequirement_BodyType` uses the body type forced by the pawn's customizable armour
-  (`DefModExtension_ForcesBodyType`) if there is one, and matches modded body types through their
-  fallback chain. It is met when the pawn wears no customizable armour.
+- `PawnRequirement_BodyType` on an apparel decoration uses the body type that apparel forces
+  (`DefModExtension_ForcesBodyType`), otherwise the pawn's own. Anywhere else (ranks, weapons, genes)
+  it uses the one forced by any customizable armour the pawn wears, and is met when they wear none.
+  Vanilla body types only match themselves (1.7). A modded one also matches what its
+  `DefModExtension_BodyTypeTextureFallback` lists, and the vanilla body type its defName contains
+  (`MyMod_Hulk` counts as Hulk).
 - Fitted decorations are re-checked when the armour is equipped, against every requirement except
   research, and removed when the pawn no longer qualifies (see [Decorations](Decorations)).
 
@@ -121,7 +124,7 @@ never locks.
   <defName>BEWH_RankCategory_Inquisition</defName>
   <unlockRequirements>
     <li Class="Core40k.PawnRequirement_Traits">
-      <traits><li><traitDef>Psychopath</traitDef></li><li><traitDef>Bloodlust</traitDef></li></traits>
+      <traits><Psychopath/><Bloodlust/></traits>
       <oneAmong>true</oneAmong>
     </li>
   </unlockRequirements>

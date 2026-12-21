@@ -102,13 +102,13 @@ from `GameComponent_Devotion`. Non-player pawns never decay.
   <decayPerDayOverride>2</decayPerDayOverride> <!-- -1 (default) = use the creed's decayPerDay -->
 
   <grantHediffs>
-    <li><hediffDef>BEWH_MarkOfKhorne</hediffDef><initialSeverity>1</initialSeverity></li>
+    <BEWH_MarkOfKhorne><initialSeverity>1</initialSeverity></BEWH_MarkOfKhorne> <!-- element name = HediffDef -->
   </grantHediffs>
   <statOffsets><MeleeHitChance>0.05</MeleeHitChance></statOffsets>
   <statFactors><MoveSpeed>1.05</MoveSpeed></statFactors>
   <grantAbilities><li>BEWH_Ability_BloodFrenzy</li></grantAbilities>
   <grantVFEAbilities />                   <!-- VEF.Abilities.AbilityDef -->
-  <grantTraits><li><traitDef>Bloodlust</traitDef><degree>0</degree></li></grantTraits>
+  <grantTraits><Bloodlust>0</Bloodlust></grantTraits> <!-- <TraitDef>degree</TraitDef> -->
   <memoriesOnReach><li>BEWH_Memory_MarkedByKhorne</li></memoriesOnReach>
   <extraEffects>
     <li Class="MyMod.MutateLimbEffect" />  <!-- Core40k.DevotionTierEffect subclass -->
